@@ -561,6 +561,12 @@ function toggleAdv(el) {
   const sound = document.getElementById("sucessSound");
   sound.play();
 }
+function toggleAI(el) {
+  const enabled = el.checked;
+  localStorage.setItem("DisbalkeAIAuto", enabled);
+showToast('Succesfully toggled Notefull AI! Please restart to take effect!');
+  sound.play();
+}
 function forceUiLag(ms) {
   const startTime = Date.now();
   // This loop forces the CPU to work constantly, freezing the UI completely

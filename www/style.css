@@ -179,7 +179,7 @@ color: rgb(0, 105, 167);
 .ai-status-text {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-color);
+  color: var(--text-color-l);
   font-family: inherit;
 }
 
@@ -272,7 +272,7 @@ color: rgb(0, 105, 167);
 #ai-thinking-modal {
     position: fixed;
     inset: 0;
-    z-index: 99999;
+    z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -780,62 +780,50 @@ color: rgb(0, 105, 167);
     animation: ai-gradient-shift 3s ease infinite;
 }
 
-/* Smooth color animation loop for the AI gradient */
-@keyframes ai-gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-
-#searchInput {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0.2px;
-    width: 94%;
-    color: #1e293b;
-    caret-color: #2563eb;
-}
-
-#searchInput::placeholder {
-    color: #94a3b8;
-    font-weight: 400;
-}
-
-#clearSearch {
-    font-size: 15px;
-    color: #b0bcc8;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-    display: none;
-}
-
-#clearSearch:hover {
-    background: rgba(37, 99, 235, 0.08);
-    color: #2563eb;
-    transform: scale(1.05);
-}
-
-.selection-toolbar {
+.selection-toolbar,
+.trash-toolbar {
     align-items: center;
-    background: linear-gradient(135deg, #4d52e3 0%, #262626 100%);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-radius: 42px;
     padding: 10px 0;
     width: calc(100% - 30px);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
     position: fixed;
     bottom: 70px;
     left: 50%;
-    transform: translateX(-50%);
     z-index: 100;
+
+    /* Inactive state: completely non-blocking + ready to animate in */
     opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(28px) scale(0.95);
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        visibility 0s linear 0.28s;
+}
+
+.selection-toolbar {
+    background: linear-gradient(135deg, #4d52e3 0%, #262626 100%);
+}
+
+.trash-toolbar {
+    background: linear-gradient(135deg, #e0c10f 0%, #262626 100%);
+}
+
+.selection-toolbar.active,
+.trash-toolbar.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 110;
+    transform: translateX(-50%) translateY(0) scale(1);
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        visibility 0s linear 0s;
 }
 
 .selection-element {
@@ -850,12 +838,6 @@ font-size: larger;
 
 .selection-text {
  font-size: large;
-}
-
-
-/* ACTIVE STATE */
-.selection-toolbar.active {
-    opacity: 1;
 }
 
 .toolbar-elements {
@@ -1030,7 +1012,7 @@ html::before {
   margin-left: 15px;
 
 
-    z-index: 1000;
+    z-index: 999;
     pointer-events: none;
 }
 
@@ -1476,8 +1458,8 @@ h2 {
 }
 
 .score-card {
-    background: #ffffff;
-    border: 1.5px solid #dde3ee;
+    background: var(--card-color);
+    border: 1.5px solid var(--bg-color);
     border-radius: 14px;
     padding: 20px;
     position: relative;
@@ -1495,8 +1477,8 @@ h2 {
 }
 
 .score-card.done {
-    background: linear-gradient(#FBED96, #ABECD6);
-    border: 1.5px solid #dde3ee;
+    background: var(--note-bg);
+    border: 1.5px solid var(--bg-color);
     border-radius: 14px;
     padding: 20px;
     position: relative;
@@ -1519,13 +1501,13 @@ h2 {
   font-family: 'MyCustomFont', sans-serif;
     font-size: 54px;
     font-weight: 700;
-    color: #94a3b8;
+    color: var(--text-color-l);
     line-height: 1;
     transition: color .5s ease;
 }
 
 .score-number.active {
-    color: #0f172a
+    color: var(--text-color);
 }
 
 .score-number.good {
@@ -1555,9 +1537,9 @@ h2 {
 .score-grade {
     font-size: 12px;
     font-weight: 600;
-    background: #f1f5f9;
-    color: #94a3b8;
-    border: 1px solid #dde3ee;
+    background: var(--card-color);
+    color: var(--text-color-l);
+    border: 1px solid var(--bg-color);
     border-radius: 6px;
     padding: 4px 10px;
     display: inline-block;
@@ -1620,8 +1602,8 @@ h2 {
 }
 
 .progress-card {
-    background: #ffffff;
-    border: 1.5px solid #dde3ee;
+    background: var(--card-color);
+    border: 1.5px solid var(--bg-color);
     border-radius: 14px;
     padding: 18px 18px 16px;
 }
@@ -1735,8 +1717,8 @@ h2 {
 }
 
 .cnt {
-    background: #ffffff;
-    border: 1.5px solid #dde3ee;
+    background: var(--card-color);
+    border: 1.5px solid var(--bg-color);
     border-radius: 14px;
     padding: 14px 10px;
     text-align: center;
@@ -1744,14 +1726,14 @@ h2 {
 
 .cnt.alert {
     border-color: #fecaca;
-    background: #fef2f2
+    background: var(--card-color);
 }
 
 .cnt-num {
   font-family: 'MyCustomFont', sans-serif !important;
     font-size: 26px;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
     line-height: 1;
 }
 
@@ -1768,8 +1750,8 @@ h2 {
 }
 
 .results-card {
-    background: #ffffff;
-    border: 1.5px solid #dde3ee;
+    background: var(--card-color);
+    border: 1.5px solid var(--bg-color);
     border-radius: 14px;
     overflow: hidden;
 }
@@ -1955,14 +1937,16 @@ h2 {
 
 .empty-state p {
     font-size: 16px;
-    color: #000000;
+    color: var(--text-color);
     line-height: 1.5;
     font-weight: bolder;
 }
 
+
+
 .outdated-banner {
     margin: 14px 18px 0;
-    background: #fffbeb;
+    background: var(--card-color);
     border: 1.5px solid #fde68a;
     border-radius: 14px;
     padding: 12px 14px;
@@ -2940,7 +2924,7 @@ display: flex;
     background-color: rgba(0, 0, 0, 0.5);
     justify-content: center;
     align-items: center;
-    z-index: 100;
+    z-index: 1001;
 }
 
 .modal-content {
@@ -3052,13 +3036,12 @@ h2.special-text {
     left: 0;
     width: 100%;
     height: 100%;
-   background-color: rgba(255, 255, 255, 0.3); 
+   background-color: rgba(255, 255, 255, 0.48); 
   
   /* Step 2: Apply the blur effect to the background area */
-  backdrop-filter: blur(20px);
-    z-index: 9999;
+  backdrop-filter: blur(80px);
+    z-index: 999999;
 }
-
 #lockScreen {
     position: fixed;
     top: 0;
@@ -6050,6 +6033,7 @@ progress::-moz-progress-bar {
     background-color: var(--card-color);
     border-radius: 10px;
     color: var(--text-color);
+    justify-content: space-between;
 }
 
 .toggle-label {
@@ -6527,7 +6511,7 @@ position: fixed;
   display: flex;
   flex-direction: column;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 13px calc(12px + env(safe-area-inset-bottom, 0px));
-  z-index: 10000;
+  z-index: 1000;
 }
 
 .agent-close-sidebar-btn {
@@ -7899,262 +7883,159 @@ color: var(--text-color);
     align-items: center;
 }
 
-.note-wrapper {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-.list-wrapper {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-.trash-note-wrapper {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-
-}
-
+/* ── Wrappers ── */
+.note-wrapper,
+.list-wrapper,
+.trash-note-wrapper,
 .trash-list-wrapper {
     display: flex;
     justify-content: flex-start;
     align-items: center;
+    width: 100%;
+    padding: 0 16px;
+    box-sizing: border-box;
 }
 
-.select-box.hidden {
-    display: none;
-}
-.select-box {
-    width: 22px;
-    height: 22px;
-    border: 2px solid #3b82f6;
-    border-radius: 50%;
-    background: white;
-    cursor: pointer;
-    transition:
-        background-color 0.22s ease,
-        border-color 0.22s ease,
-        transform 0.18s ease,
-        box-shadow 0.22s ease;
-    appearance: none;
-    outline: none;
-    box-shadow:
-        0 2px 6px rgba(59,130,246,0.15);
-}
-
-/* hover / touch feel */
-.select-box:hover {
-    transform: scale(1.08);
-    box-shadow:
-        0 4px 12px rgba(59,130,246,0.25);
-}
-
-/* checked */
-.select-box:checked {
-    background: #3b82f6;
-     background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='white' d='M7.5 13.2 4.3 10l-1.4 1.4 4.6 4.6L17.1 6.4 15.7 5z'/%3E%3C/svg%3E");
-    border-color: #3b82f6;
-    transform: scale(1.06);
-    box-shadow:
-        0 0 0 4px rgba(59,130,246,0.18),
-        0 4px 12px rgba(59,130,246,0.35);
-}
-
-/* click feedback */
-.select-box:active {
-    transform: scale(0.95);
-}
-
+/* ── Sliding Checkboxes (Collapsed by default, slide in on .selecting) ── */
+.select-box.hidden,
 .select-box-trash.hidden {
     display: none;
 }
+
+.select-box,
 .select-box-trash {
-    width: 22px;
+    flex-shrink: 0;
+    width: 0;
+    min-width: 0;
     height: 22px;
-    border: 2px solid #3b82f6;
+    margin: 0;
+    padding: 0;
+    border: 0 solid #3b82f6;
     border-radius: 50%;
-    background: white;
+    background: #ffffff;
     cursor: pointer;
-    transition:
-        background-color 0.22s ease,
-        border-color 0.22s ease,
-        transform 0.18s ease,
-        box-shadow 0.22s ease;
     appearance: none;
+    -webkit-appearance: none;
     outline: none;
-    box-shadow:
-        0 2px 6px rgba(59,130,246,0.15);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-18px) scale(0.4);
+    transition:
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-right 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-width 0.2s ease,
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-/* hover / touch feel */
-.select-box-trash:hover {
-    transform: scale(1.08);
-    box-shadow:
-        0 4px 12px rgba(59,130,246,0.25);
+.selecting .select-box,
+.selecting .select-box-trash {
+    width: 22px;
+    min-width: 22px;
+    margin-right: 14px;
+    border-width: 2px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.18);
 }
 
-/* checked */
+.select-box:checked,
 .select-box-trash:checked {
     background: #3b82f6;
-     background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='white' d='M7.5 13.2 4.3 10l-1.4 1.4 4.6 4.6L17.1 6.4 15.7 5z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='white' d='M7.5 13.2 4.3 10l-1.4 1.4 4.6 4.6L17.1 6.4 15.7 5z'/%3E%3C/svg%3E");
     border-color: #3b82f6;
-    transform: scale(1.06);
+    transform: translateX(0) scale(1.08);
     box-shadow:
-        0 0 0 4px rgba(59,130,246,0.18),
-        0 4px 12px rgba(59,130,246,0.35);
+        0 0 0 4px rgba(59, 130, 246, 0.2),
+        0 4px 12px rgba(59, 130, 246, 0.35);
 }
 
-/* click feedback */
+.select-box:active,
 .select-box-trash:active {
-    transform: scale(0.95);
+    transform: translateX(0) scale(0.92);
 }
 
-
-
-.note {
-    border-radius: 20px;
-    position: relative;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: calc(100% - 32px);
-    color: var(--text-color);
-     transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.trash-note {
-     border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: calc(100% - 32px);
-    color: var(--text-color);
-     transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.note.select {
-    border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
-.note.select.selected {
-     border-radius: 18px;
-     border: 2px solid blue;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
-.trash-note.select {
-    border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
-.trash-note.select.selected {
-     border-radius: 18px;
-     border: 2px solid blue;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--note-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
-
-.list {
-    border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: calc(100% - 32px);
-    color: var(--text-color);
-    position: relative;
-}
-
-.list.select {
-    border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
-.list.select.selected {
-    border-radius: 20px;
-    border: 2px solid blue;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
-}
-
+/* ── Base Cards (flex: 1 so they glide smoothly as the checkbox expands) ── */
+.note,
+.trash-note,
+.list,
 .trash-list {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
     border-radius: 20px;
+    position: relative;
     padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: calc(100% - 32px);
+    margin: 10px 0;
     color: var(--text-color);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
 }
 
+.note,
+.trash-note {
+    background: var(--note-bg);
+}
+
+.list,
+.trash-list {
+    background: var(--list-bg);
+}
+
+/* ── Note & List Shake (Jiggle) Animation in Selection Mode ── */
+@keyframes cardJiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-0.75deg); }
+    75%      { transform: rotate(0.75deg); }
+}
+
+.note.select,
+.list.select,
+.trash-note.select,
 .trash-list.select {
-    border-radius: 20px;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
+    animation: cardJiggle 0.34s ease-in-out infinite;
+    transform-origin: center center;
+    will-change: transform;
 }
 
+/* Stagger delays so cards don't shake in sync like robots */
+.note-wrapper:nth-child(even) .note.select,
+.list-wrapper:nth-child(even) .list.select,
+.trash-note-wrapper:nth-child(even) .trash-note.select,
+.trash-list-wrapper:nth-child(even) .trash-list.select {
+    animation-delay: 0.24s;
+}
+
+.note-wrapper:nth-child(3n) .note.select,
+.list-wrapper:nth-child(3n) .list.select,
+.trash-note-wrapper:nth-child(3n) .trash-note.select,
+.trash-list-wrapper:nth-child(3n) .trash-list.select {
+    animation-delay: 0.17s;
+}
+
+/* Stop shaking + tactile pop once checked */
+@keyframes cardSelectPop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(0.96); }
+    100% { transform: scale(1); }
+}
+
+.note.select.selected,
+.list.select.selected,
+.trash-note.select.selected,
 .trash-list.select.selected {
-    border-radius: 20px;
-    border: 2px solid blue;
-    padding: 20px 25px;
-    margin: 16px auto;
-    background: var(--list-bg);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: 70%;
-    color: var(--text-color);
+    animation: cardSelectPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    border-color: #3b82f6;
+    box-shadow:
+        0 0 0 3px rgba(59, 130, 246, 0.24),
+        0 8px 20px rgba(0, 0, 0, 0.14);
 }
 
 .note:hover {
@@ -8624,4 +8505,8 @@ input:checked+.slider:before {
 .mode-option input[type="radio"]:checked + label {
   color: #2563eb;
   font-weight: 600;
+}
+
+.ai-feature.invisible {
+  display: none !important;
 }

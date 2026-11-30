@@ -5,8 +5,10 @@
     <meta charset="UTF-8" />
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="An Open-source notes-taking app built just for productivity. No ads, no distractions." />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="description"
+        content="An Open-source notes-taking app built just for productivity. No ads, no distractions." />
     <link rel="icon" href="notefull.png" type="image/x-icon">
     <title>Notefull</title>
 
@@ -20,22 +22,22 @@
 
     <!-- 2. Third-Party Vendor Libraries -->
     <script src="libs/localforage/localforage.min.js"></script>
-    <script src="libs/iziToast/iziToast.min.js"r></script>
+    <script src="libs/iziToast/iziToast.min.js"></script>
     <script src="libs/qrcode/qrcode.min.js" defer></script>
-<script src="libs/Markdown/marked.min.js"></script>
+    <script src="libs/Markdown/marked.min.js"></script>
 
     <!-- 3. Notefull Connect Initiatlization-->
 
 
- <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-database-compat.js"></script>
 
     <!-- 4. Early Navigation & Initialization Guards -->
     <script>
         if (localStorage.getItem('notefullOnboarding') !== 'true') {
             window.location.replace('onboarding.html');
-        } 
-        
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             if (localStorage.getItem("openAiDownloader") === "true") {
                 localStorage.removeItem("openAiDownloader");
@@ -45,61 +47,83 @@
         });
     </script>
 </head>
+
 <body>
     <audio id="alertSound" src="sounds/t.mp3" preload="auto"></audio>
     <audio id="errorSound" src="sounds/e.mp3" preload="auto"></audio>
     <audio id="sucessSound" src="sounds/s.mp3" preload="auto"></audio>
     <div class="bottom-container" id="bottomBar">
-    <div class="nav-bar" id="navBar" role="navigation">
-        <div class="nav-pill" id="pill"></div>
+        <div class="nav-bar" id="navBar" role="navigation">
+            <div class="nav-pill" id="pill"></div>
 
-        <button class="nav-item active" onclick="setActive(this); showSection('combinedContainer')">
-            <div class="nav-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10.5z" />
-                    <path d="M9 21v-8h6v8" />
-                </svg>
-            </div>
-            
-        </button>
-<button class="nav-item" onclick="setActive(this); showSearchPage()">
-            <div class="nav-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-    stroke-linecap="round" stroke-linejoin="round">
-    <!-- Notepad outline -->
-    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
-    <!-- Top binder tabs -->
-    <path d="M8 2v3M12 2v3" />
-    <!-- Note text lines -->
-    <path d="M8 9h4M8 13h2" />
-    <!-- Corner AI Sparkle badge -->
-    <path d="M18 11c0 2.8-2.2 5-5 5 2.8 0 5 2.2 5 5 0-2.8 2.2-5 5-5-2.8 0-5-2.2-5-5z" />
-</svg>
+            <button class="nav-item active" onclick="setActive(this); showSection('combinedContainer')">
+                <div class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10.5z" />
+                        <path d="M9 21v-8h6v8" />
+                    </svg>
+                </div>
 
-            </div>
-           
-        </button>
-         <button class="nav-item" onclick="setActive(this); showSection('settingsSection')">
-            <div class="nav-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <path
-                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                </svg>
-            </div>
-       
-        </button>
+            </button>
+            <button class="nav-item ai-feature" onclick="setActive(this); showSearchPage()">
+                <div class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Notepad outline -->
+                        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
+                        <!-- Top binder tabs -->
+                        <path d="M8 2v3M12 2v3" />
+                        <!-- Note text lines -->
+                        <path d="M8 9h4M8 13h2" />
+                        <!-- Corner AI Sparkle badge -->
+                        <path d="M18 11c0 2.8-2.2 5-5 5 2.8 0 5 2.2 5 5 0-2.8 2.2-5 5-5-2.8 0-5-2.2-5-5z" />
+                    </svg>
+
+                </div>
+
+            </button>
+            <button class="nav-item hidden" id="ndspb" onclick="setActive(this); showSection('aiSection')">
+                <div class="nav-icon">
+                    <!-- Dedicated NDSP Analysis Scan (scanner brackets + shield + scan line) -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Scanner corner brackets -->
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                        <path d="M3 17v2a2 2 0 0 0 2 2h2" />
+                        <path d="M17 21h2a2 2 0 0 0 2-2v-2" />
+                        <!-- Security shield -->
+                        <path d="M12 6.5l4.5 1.8v3.4c0 2.9-1.9 4.9-4.5 5.8-2.6-.9-4.5-2.9-4.5-5.8V8.3L12 6.5z" />
+                        <!-- Horizontal analysis scan beam -->
+                        <path d="M5.5 12h13" />
+                    </svg>
+
+
+                </div>
+
+            </button>
+            <button class="nav-item" onclick="setActive(this); showSection('settingsSection')">
+                <div class="nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                </div>
+
+            </button>
+        </div>
+        <div class="add-btn-container">
+            <button class="add-button" onclick="showAddOptions()" id="addBtn">
+                <i class="ti ti-plus"></i>
+            </button>
+        </div>
     </div>
-    <div class="add-btn-container">
-    <button class="add-button" onclick="showAddOptions()" id="addBtn">
-        <i class="ti ti-plus"></i>
-    </button>
-</div>
-</div>
-  
+
     <div id="privacyOverlay" class="hidden"></div>
+
     <div id="addOptionsModal" class="modal hidden">
         <div class="modal-content">
             <h3>Choose to Create</h3>
@@ -110,117 +134,128 @@
                 <button class="modal-btn" id="addListButton" onclick="showAddListSection()">
                     <i class="ti ti-checklist"></i> List
                 </button>
-             <button class="modal-btn" id="sharedListBtn" onclick="showSharedList()">
-    <i class="ti ti-table-share"></i> Shared List
-                </button> 
+                <button class="modal-btn" id="sharedListBtn" onclick="showSharedList()">
+                    <i class="ti ti-table-share"></i> Shared List
+                </button>
             </div>
         </div>
     </div>
 
     <div id="combinedContainer" class="container hidden">
-       <div class="top-bar-extreme" id="titleBar">
-    <div class="top-bar-brand">
-        <img src="notefull.png" alt="Notefull">
-      
-        <h2>Notefull</h2>
-      
-        
-    </div>
-<button type="button" class="header-theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
-        <i class="ti ti-sun-moon" id="themeHeaderIcon"></i>
-    </button>
-</div>
-<div class="greeting-card">
-    <span class="main-greeting" id="greeting-text">Good evening !</span>
-    <span class="secondaty-text" id="subtitle-greet">What's on your mind?</span>
-</div>
+        <div class="top-bar-extreme" id="titleBar">
+            <div class="top-bar-brand">
+                <img src="notefull.png" alt="Notefull">
 
-  <div class="sort-container" id="sort">
- <button class="sort-option active" onclick="setFilter('all')">
-All
- </button>
-  <button class="sort-option" onclick="setFilter('notes')">
-      <i class="ti ti-note"></i>
-  <span class="active-text">Notes</span>
- </button>
-<button class="sort-option" onclick="setFilter('lists')">
-      <i class="ti ti-list"></i>
-  <span class="active-text">Lists</span>
- </button>
-  <button class="sort-option" onclick="setFilter('shared')">
-      <i class="ti ti-users"></i>
-    <span class="active-text">Shared</span>
- </button>
-  <button class="sort-option" onclick="setFilter('trash')">
-    <i class="ti ti-trash"></i>
-    <span class="active-text">Trash</span>
- </button>
-  </div>
+                <h2>Notefull</h2>
+
+
+            </div>
+            <button type="button" class="header-theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
+                <i class="ti ti-sun-moon" id="themeHeaderIcon"></i>
+            </button>
+        </div>
+        <div class="greeting-card">
+            <span class="main-greeting" id="greeting-text">Good evening !</span>
+            <span class="secondaty-text" id="subtitle-greet">What's on your mind?</span>
+        </div>
+
+        <div class="sort-container" id="sort">
+            <button class="sort-option active" onclick="setFilter('all')">
+                All
+            </button>
+            <button class="sort-option" onclick="setFilter('notes')">
+                <i class="ti ti-note"></i>
+                <span class="active-text">Notes</span>
+            </button>
+            <button class="sort-option" onclick="setFilter('lists')">
+                <i class="ti ti-list"></i>
+                <span class="active-text">Lists</span>
+            </button>
+            <button class="sort-option" onclick="setFilter('shared')">
+                <i class="ti ti-users"></i>
+                <span class="active-text">Shared</span>
+            </button>
+            <button class="sort-option" onclick="setFilter('trash')">
+                <i class="ti ti-trash"></i>
+                <span class="active-text">Trash</span>
+            </button>
+        </div>
 
         <div class="selection-toolbar" id="toolbar">
             <div class="toolbar-elements">
                 <div class="selection-element" onclick="closeSelectionMode()">
-                <div class="selection-icon"><i class="ti ti-x"></i></div>
-                <div class="selection-text">Close</div>
+                    <div class="selection-icon"><i class="ti ti-x"></i></div>
+                    <div class="selection-text">Close</div>
                 </div>
                 <div class="selection-element">
-                <div class="selection-icon" id="selected-count">0</div>
-                <div class="selection-text">Selected</div>
+                    <div class="selection-icon" id="selected-count">0</div>
+                    <div class="selection-text">Selected</div>
                 </div>
                 <div class="selection-element" onclick="selectAll()">
                     <div class="selection-icon"><i class="ti ti-circle-check"></i> </div>
-                <div class="selection-text">Select All</div>
+                    <div class="selection-text">Select All</div>
                 </div>
                 <div onclick="deleteSelected()" class="selection-element">
                     <div class="selection-icon"><i class="ti ti-trash"></i></div>
                     <div class="selection-text">Move</div>
+                </div>
             </div>
         </div>
-        </div>
 
 
 
 
 
-<div class="items" id="items-display">
-        <div id="itemsContainer"></div>
-        <div id="trashDisplay" class="hidden">
-             <div id="trashBtn" class="filter-group">
-                <button class="filter-item" onclick="showTrashMode()"><i class="ti ti-checks"></i> Trash
-                    Selection Mode</button>
+        <div class="items" id="items-display">
+            <div id="itemsContainer"></div>
+            <div id="trashDisplay" class="hidden">
+                <div id="trashBtn" class="filter-group">
+                    <button class="filter-item" onclick="showTrashMode()"><i class="ti ti-checks"></i> Trash
+                        Selection Mode</button>
+                </div>
+                <div id="trashContainer"></div>
             </div>
-        <div id="trashContainer"></div>
-        </div>
             <div id="noItems" class="empty-msg hidden">
-<img src="/empty.png">
-                    <p>No items Yet! This feels lonely</p>
-                    <span>Tap + to start writting your ideas</span>
-                </div>
-                </div>
-                <div class="toolbar-trash" id="trash-toolbar">
-            <div id="toolbar-elements" class="toolbar-elements">
-                <button onclick="closeTrashMode()"><i class="ti ti-x"></i></button>
-                <div class="selected-count" id="trash-count">0 Seleted</div>
-                <button onclick="emptyTrash()"><i class="ti ti-trash-x"></i></button>
-                <button onclick="deleteSelectedforever()"><i class="ti ti-trash"></i></button>
-                <button onclick="restoreSelected()"><i class="ti ti-recycle"></i></button>
+                <img src="/empty.png">
+                <p>No items Yet! This feels lonely</p>
+                <span>Tap + to start writting your ideas</span>
             </div>
-
         </div>
+        <div class="trash-toolbar" id="trash-toolbar">
+            <div id="toolbar-elements" class="toolbar-elements">
+               
+  <div class="selection-element" onclick="closeTrashMode()">
+                    <div class="selection-icon"><i class="ti ti-x"></i></div>
+                    <div class="selection-text">Close</div>
+                </div>
+                <div class="selection-element" onclick="emptyTrash()">
+                    <div class="selection-icon"><i class="ti ti-trash-x"></i> </div>
+                    <div class="selection-text">Empty</div>
+                </div>
+                <div onclick="deleteSelectedforever()" class="selection-element">
+                    <div class="selection-icon"><i class="ti ti-trash"></i></div>
+                    <div class="selection-text">Delete</div>
+                </div>
+                                <div onclick="restoreSelected(0)" class="selection-element">
+                    <div class="selection-icon"><i class="ti ti-recycle"></i></div>
+                    <div class="selection-text">Restore</div>
+                </div>
         </div>
+    </div>
+    </div>
 
-   
+
     <div id="ai-result" class="modal hidden">
         <div class="modal-content">
-<div id="resultList"></div>
+            <div id="resultList"></div>
         </div>
     </div>
     <div id="summary" class="modal hidden">
         <div class="modal-content">
-<h2>Summary of Your Note</h2>
-<h4 id="summary-text"></h4>
+            <h2>Summary of Your Note</h2>
+            <h4 id="summary-text"></h4>
         </div>
-</div>
+    </div>
     <div id="addNoteSection" class="container hidden">
         <!-- Note Panel -->
 
@@ -229,7 +264,7 @@ All
                 <button type="button" class="action-btn" onclick="cancelNote()">
                     <i class="ti ti-chevron-left"></i>
                 </button>
-               
+
 
             </div>
             <div class="btn-group-right">
@@ -245,20 +280,20 @@ All
             </div>
         </div>
         <div class="menu hidden-animation" id="menu-notes">
-<button class="menu-button ai" onclick="correctNote()">
-<i class="ti ti-text-spellcheck"></i>
-    Grammar Assistant
-</button>
+            <button class="menu-button ai ai-feature" onclick="correctNote()">
+                <i class="ti ti-text-spellcheck"></i>
+                Grammar Assistant
+            </button>
 
-<button class="menu-button ai" onclick="summarizeNote()">
-    <i class="ti ti-filter-2-spark"></i>
-    Summarize Note
-</button>
+            <button class="menu-button ai ai-feature" onclick="summarizeNote()">
+                <i class="ti ti-filter-2-spark"></i>
+                Summarize Note
+            </button>
 
-<button class="menu-button ai" onclick="suggestTitle()">
-   <i class="ti ti-subtitles-ai"></i>
-    Title Suggestion
-</button>
+            <button class="menu-button ai ai-feature" onclick="suggestTitle()">
+                <i class="ti ti-subtitles-ai"></i>
+                Title Suggestion
+            </button>
             <button class="menu-button" onclick="showNotePassword()"><i class="ti ti-lock"></i> Lock Note</button>
             <button class="menu-button" onclick="deleteThisNote()"><i class="ti ti-trash"></i> Delete Note</button>
 
@@ -289,48 +324,55 @@ All
         </div>
 
         <input type="text" class="note-title-input" id="noteTitle" placeholder="Title" />
-        <div class="ai-status-pill hidden" id="thinking-ai-notes">
-  <!-- Animated AI Sparkles Container -->
-  <span class="ai-sparkles" aria-hidden="true">
-    <!-- Primary Center Star -->
-    <svg class="sparkle sparkle-main" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/>
-    </svg>
-    <!-- Secondary Offset Star -->
-    <svg class="sparkle sparkle-sub" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/>
-    </svg>
-  </span>
+        <div class="ai-status-pill hidden ai-feature" id="thinking-ai-notes">
+            <!-- Animated AI Sparkles Container -->
+            <span class="ai-sparkles" aria-hidden="true">
+                <!-- Primary Center Star -->
+                <svg class="sparkle sparkle-main" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" />
+                </svg>
+                <!-- Secondary Offset Star -->
+                <svg class="sparkle sparkle-sub" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" />
+                </svg>
+            </span>
 
-  <span class="ai-status-text">Thinking...</span>
-</div>
+            <span class="ai-status-text">Thinking...</span>
+        </div>
         <div class="note-content-input" id="noteContent" contenteditable="true"
             data-placeholder="Enter your note here...." oninput="countChar()">
         </div>
         <div class="note-bottom-bar">
             <div class="row">
                 <div class="row-buttons">
-                 <button id="undoButton" class="row-button" onclick="undo()">
-                    <i class="ti ti-arrow-back-up"></i>
-                </button>
-                <button id="redoButton" class="row-button" onclick="redo()">
-                    <i class="ti ti-arrow-forward-up"></i>
-                </button>
-</div>
-<div class="divider-line-row"></div>
-<div class="format-menu">
-    <buttom class="row-button" onclick="formatSelection('b')" onmousedown="event.preventDefault()"><i class="ti ti-bold"></i></buttom> <!--Make selected text bold-->
-    <button class="row-button" onclick="formatSelection('u')" onmousedown="event.preventDefault()"><i class="ti ti-underline"></i></button> <!--Underline-->
-    <buttom class="row-button" onclick="formatSelection('i')" onmousedown="event.preventDefault()"><i class="ti ti-italic"></i></buttom> <!--Italic-->
-    <button class="row-button" onmousedown="event.preventDefault()" onclick="toggleBulletList()"><i class="ti ti-list"></i></button> <!--Bullet Point-->
-    <button class="row-button" onclick="showFormatMsg()"><i class="ti ti-wheel"></i></button> <!--Text color needs color picker too-->
-</div>
+                    <button id="undoButton" class="row-button" onclick="undo()">
+                        <i class="ti ti-arrow-back-up"></i>
+                    </button>
+                    <button id="redoButton" class="row-button" onclick="redo()">
+                        <i class="ti ti-arrow-forward-up"></i>
+                    </button>
+                </div>
+                <div class="divider-line-row"></div>
+                <div class="format-menu">
+                    <buttom class="row-button" onclick="formatSelection('b')" onmousedown="event.preventDefault()"><i
+                            class="ti ti-bold"></i></buttom> <!--Make selected text bold-->
+                    <button class="row-button" onclick="formatSelection('u')" onmousedown="event.preventDefault()"><i
+                            class="ti ti-underline"></i></button> <!--Underline-->
+                    <buttom class="row-button" onclick="formatSelection('i')" onmousedown="event.preventDefault()"><i
+                            class="ti ti-italic"></i></buttom> <!--Italic-->
+                    <button class="row-button" onmousedown="event.preventDefault()" onclick="toggleBulletList()"><i
+                            class="ti ti-list"></i></button> <!--Bullet Point-->
+                    <button class="row-button" onclick="showFormatMsg()"><i class="ti ti-wheel"></i></button>
+                    <!--Text color needs color picker too-->
+                </div>
             </div>
-        <div class="divider-line"></div>
+            <div class="divider-line"></div>
             <div class="row">
-             <div class="total-char" id="totalChar">Total Characters 0</div>
-          
-           
+                <div class="total-char" id="totalChar">Total Characters 0</div>
+
+
             </div>
         </div>
         <!-- Note Password Modal -->
@@ -339,8 +381,7 @@ All
                 <h3 id="note-password-text">Set Password
                 </h3>
                 <input type="password" id="notePassword" placeholder="Enter New Password.." />
-                <button type="button" onclick="closeModal('notePasswordModal')">Close <i
-                        class="ti ti-x"></i></button>
+                <button type="button" onclick="closeModal('notePasswordModal')">Close <i class="ti ti-x"></i></button>
             </div>
         </div>
     </div>
@@ -349,7 +390,7 @@ All
         <div class="add-list-header">
             <div class="btn-group-left">
                 <button class="action-btn" onclick="cancelList()">
-    <i class="ti ti-chevron-left"></i>
+                    <i class="ti ti-chevron-left"></i>
                 </button>
             </div>
 
@@ -368,38 +409,40 @@ All
                 </button>
             </div>
         </div>
-<div class="menu hidden-animation" id="menu-lists">
-<button class="menu-button ai" onclick="suggestItems()">
-<i class="ti ti-text-spellcheck"></i>
- Suggest Items
-</button>
+        <div class="menu hidden-animation" id="menu-lists">
+            <button class="menu-button ai ai-button" onclick="suggestItems()">
+                <i class="ti ti-text-spellcheck"></i>
+                Suggest Items
+            </button>
 
-<button class="menu-button ai" onclick="showToastWarn('This is under development')">
-   <i class="ti ti-subtitles-ai"></i>
-  Text2Items Convert
-</button>
+            <button class="menu-button ai ai-button" onclick="showToastWarn('This is under development')">
+                <i class="ti ti-subtitles-ai"></i>
+                Text2Items Convert
+            </button>
             <button class="menu-button" onclick="showList()"><i class="ti ti-lock"></i> Lock List</button>
-            
+
 
         </div>
 
 
         <input type="text" id="listTitle" class="note-title-input" placeholder="List Title" />
-                <div class="ai-status-pill hidden" id="thinking-ai-lists">
-  <!-- Animated AI Sparkles Container -->
-  <span class="ai-sparkles" aria-hidden="true">
-    <!-- Primary Center Star -->
-    <svg class="sparkle sparkle-main" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/>
-    </svg>
-    <!-- Secondary Offset Star -->
-    <svg class="sparkle sparkle-sub" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/>
-    </svg>
-  </span>
+        <div class="ai-status-pill hidden ai-feature" id="thinking-ai-lists">
+            <!-- Animated AI Sparkles Container -->
+            <span class="ai-sparkles" aria-hidden="true">
+                <!-- Primary Center Star -->
+                <svg class="sparkle sparkle-main" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" />
+                </svg>
+                <!-- Secondary Offset Star -->
+                <svg class="sparkle sparkle-sub" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" />
+                </svg>
+            </span>
 
-  <span class="ai-status-text">Thinking...</span>
-</div>
+            <span class="ai-status-text">Thinking...</span>
+        </div>
         <div id="checklistContainer" class="checklist-items"></div>
         <div id="items-no" class="hidden">
             <i class="ti ti-exclamation-circle"></i>
@@ -418,8 +461,7 @@ All
             <div class="modal-content">
                 <h3 id="list-password-text">Set Password</h3>
                 <input type="password" id="listPassword" placeholder="Enter New Password.." />
-                <button type="button" onclick="closeModal('listPasswordModalr')">Close <i
-                        class="ti ti-x"></i></button>
+                <button type="button" onclick="closeModal('listPasswordModalr')">Close <i class="ti ti-x"></i></button>
             </div>
         </div>
         <div class="modal hidden" id="list-remainder-modal">
@@ -448,30 +490,30 @@ All
         </div>
     </div>
     <div id="sharedListSection" class="container hidden">
-    
+
         <div class="add-list-header">
             <div class="btn-group-left">
                 <button class="action-btn" onclick="cancelList()">
-    <i class="ti ti-chevron-left"></i>
+                    <i class="ti ti-chevron-left"></i>
                 </button>
             </div>
 
-<div class="nf-statusbar__inner">
-    <span class="nf-status-pill nf-status-pill--live" id="nfStatusPill" aria-hidden="true">
-      <span class="nf-status-pill__dot"></span>
-      <span class="nf-status-pill__label" id="status">OFFLINE</span>
-    </span>
- 
-  </div>
+            <div class="nf-statusbar__inner">
+                <span class="nf-status-pill nf-status-pill--live" id="nfStatusPill" aria-hidden="true">
+                    <span class="nf-status-pill__dot"></span>
+                    <span class="nf-status-pill__label" id="status">OFFLINE</span>
+                </span>
+
+            </div>
 
 
             <div class="btn-group-right">
                 <button id="sharedListButton" type="button" class="action-btn" onclick="saveSharedList()">
                     <i class="ti ti-check"></i>
                 </button>
-               <button type="button" class="action-btn" onclick="EC.showMembersModal()">
- <i class="ti ti-user-cog"></i>
-               </button>
+                <button type="button" class="action-btn" onclick="EC.showMembersModal()">
+                    <i class="ti ti-user-cog"></i>
+                </button>
             </div>
         </div>
 
@@ -484,153 +526,155 @@ All
             <p>No Items yet</p>
             <span>Tap + to create your first item into shared list!</span>
         </div>
-        <button id="sl-add-item-btn" class="add-item-btn" onclick="addSlItem()">   <i class="ti ti-plus"></i> Add New Shared Item</button>
+        <button id="sl-add-item-btn" class="add-item-btn" onclick="addSlItem()"> <i class="ti ti-plus"></i> Add New
+            Shared Item</button>
 
-<div class="modal hidden" id="member-modal">
+        <div class="modal hidden" id="member-modal">
 
-<div class="members-modal-content">
+            <div class="members-modal-content">
 
-    <div class="tab-container" id="nf-tabs">
+                <div class="tab-container" id="nf-tabs">
 
-        <div class="tab active" id="activeTab" onclick="switchTab('nf-tabs', 'activeTab', 'membersPanel')">
-            <div class="tab-name">Members</div>
-        </div>
-
-        <div class="tab" id="settingsTab" onclick="switchTab('nf-tabs', 'settingsTab', 'settingsPanel')">
-            <div class="tab-name">Settings</div>
-        </div>
-
-    </div>
-
-
-    <!-- Members -->
-
-    <div class="nf-panel" id="membersPanel">
-
-        <div class="nf-members-meta">
-
-            <div class="nf-members-meta__stat">
-                <span class="nf-members-meta__num" id="totalMembers"></span>
-                <span class="nf-members-meta__label">Total</span>
-            </div>
-
-            <div class="nf-members-meta__divider"></div>
-
-            <div class="nf-members-meta__stat">
-                <span class="nf-members-meta__num nf-members-meta__num--live" id="onlineMembers"></span>
-                <span class="nf-members-meta__label">Online</span>
-            </div>
-
-            <div class="nf-members-meta__divider"></div>
-
-            <div class="nf-members-meta__stat nf-members-meta__stat--wide">
-                <span class="nf-members-meta__label">Last edited</span>
-                <span class="nf-members-meta__num nf-members-meta__num--time" id="lastEdited"></span>
-            </div>
-
-        </div>
-
-
-        <!-- JS adds members here -->
-        <ul class="nf-member-list" id="memberList"></ul>
-
-        <div class="nf-devices-empty" id="noMembers">
-            <div class="nf-devices-empty__title">
-                No members yet.
-            </div>
-        </div>
-
-    </div>
-
-
-    <!-- Settings -->
-
-    <div class="nf-panel hidden" id="settingsPanel">
-
-
-        <!-- Add Members -->
-
-        <section class="nf-settings-section">
-
-            <h3 class="nf-settings-section__heading">
-                Add Members
-            </h3>
-
-            <div class="nf-devices-picker hidden" id="devicePicker">
-
-                <!-- JS adds paired devices here -->
-                <ul class="nf-device-list" id="deviceList"></ul>
-
-                <div class="nf-devices-empty nf-devices-empty--hidden" id="noDevices">
-
-                    <div class="nf-devices-empty__title">
-                        No paired devices found.
+                    <div class="tab active" id="activeTab" onclick="switchTab('nf-tabs', 'activeTab', 'membersPanel')">
+                        <div class="tab-name">Members</div>
                     </div>
 
-                    <div class="nf-devices-empty__hint">
-                        Pair a device from Settings → Manage Devices.
+                    <div class="tab" id="settingsTab" onclick="switchTab('nf-tabs', 'settingsTab', 'settingsPanel')">
+                        <div class="tab-name">Settings</div>
                     </div>
 
                 </div>
 
-                <div class="nf-devices-actions">
 
-                    <button class="nf-btn nf-btn--ghost" id="deviceCancel">
-                        Cancel
-                    </button>
+                <!-- Members -->
 
-                    <button class="nf-btn nf-btn--primary" id="deviceAdd" onclick="handleAddSharedListMembers()">
-                        Add (0)
-                    </button>
+                <div class="nf-panel" id="membersPanel">
+
+                    <div class="nf-members-meta">
+
+                        <div class="nf-members-meta__stat">
+                            <span class="nf-members-meta__num" id="totalMembers"></span>
+                            <span class="nf-members-meta__label">Total</span>
+                        </div>
+
+                        <div class="nf-members-meta__divider"></div>
+
+                        <div class="nf-members-meta__stat">
+                            <span class="nf-members-meta__num nf-members-meta__num--live" id="onlineMembers"></span>
+                            <span class="nf-members-meta__label">Online</span>
+                        </div>
+
+                        <div class="nf-members-meta__divider"></div>
+
+                        <div class="nf-members-meta__stat nf-members-meta__stat--wide">
+                            <span class="nf-members-meta__label">Last edited</span>
+                            <span class="nf-members-meta__num nf-members-meta__num--time" id="lastEdited"></span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- JS adds members here -->
+                    <ul class="nf-member-list" id="memberList"></ul>
+
+                    <div class="nf-devices-empty" id="noMembers">
+                        <div class="nf-devices-empty__title">
+                            No members yet.
+                        </div>
+                    </div>
 
                 </div>
 
-            </div>
+
+                <!-- Settings -->
+
+                <div class="nf-panel hidden" id="settingsPanel">
 
 
-            <button class="nf-btn nf-btn--secondary nf-btn--full" id="addMembersBtn" onclick="addMembers()">
-                Add Members
-            </button>
+                    <!-- Add Members -->
 
-        </section>
+                    <section class="nf-settings-section">
+
+                        <h3 class="nf-settings-section__heading">
+                            Add Members
+                        </h3>
+
+                        <div class="nf-devices-picker hidden" id="devicePicker">
+
+                            <!-- JS adds paired devices here -->
+                            <ul class="nf-device-list" id="deviceList"></ul>
+
+                            <div class="nf-devices-empty nf-devices-empty--hidden" id="noDevices">
+
+                                <div class="nf-devices-empty__title">
+                                    No paired devices found.
+                                </div>
+
+                                <div class="nf-devices-empty__hint">
+                                    Pair a device from Settings → Manage Devices.
+                                </div>
+
+                            </div>
+
+                            <div class="nf-devices-actions">
+
+                                <button class="nf-btn nf-btn--ghost" id="deviceCancel">
+                                    Cancel
+                                </button>
+
+                                <button class="nf-btn nf-btn--primary" id="deviceAdd"
+                                    onclick="handleAddSharedListMembers()">
+                                    Add (0)
+                                </button>
+
+                            </div>
+
+                        </div>
 
 
-        <!-- Permissions -->
+                        <button class="nf-btn nf-btn--secondary nf-btn--full" id="addMembersBtn" onclick="addMembers()">
+                            Add Members
+                        </button>
 
-        <section class="nf-settings-section">
+                    </section>
 
-            <h3 class="nf-settings-section__heading">
-                Permissions
-            </h3>
 
-            <!-- JS adds permission blocks here -->
-            <div id="permissionList"></div>
+                    <!-- Permissions -->
 
-            <div class="nf-devices-empty nf-devices-empty--hidden" id="noPermissions">
-                <div class="nf-devices-empty__title">
-                    No members to manage.
+                    <section class="nf-settings-section">
+
+                        <h3 class="nf-settings-section__heading">
+                            Permissions
+                        </h3>
+
+                        <!-- JS adds permission blocks here -->
+                        <div id="permissionList"></div>
+
+                        <div class="nf-devices-empty nf-devices-empty--hidden" id="noPermissions">
+                            <div class="nf-devices-empty__title">
+                                No members to manage.
+                            </div>
+                        </div>
+
+                    </section>
+                    <section class="nf-settings-section nf-settings-section--danger">
+
+                        <h3 class="nf-settings-section__heading nf-settings-section__heading--danger">
+                            Danger Zone
+                        </h3>
+
+                        <button class="nf-btn nf-btn--danger-ghost nf-btn--full" id="removeMemberBtn">
+                            Remove Member
+                        </button>
+
+                        <button class="nf-btn nf-btn--danger nf-btn--full" id="stopSharingBtn">
+                            Stop Sharing
+                        </button>
+                    </section>
                 </div>
             </div>
-
-        </section>
-        <section class="nf-settings-section nf-settings-section--danger">
-
-            <h3 class="nf-settings-section__heading nf-settings-section__heading--danger">
-                Danger Zone
-            </h3>
-
-            <button class="nf-btn nf-btn--danger-ghost nf-btn--full" id="removeMemberBtn">
-                Remove Member
-            </button>
-
-            <button class="nf-btn nf-btn--danger nf-btn--full" id="stopSharingBtn">
-                Stop Sharing
-            </button>
-</section>
-</div>
-</div>
-</div>
-</div>
+        </div>
+    </div>
     <!-- Add Options Modal -->
     <div id="passwordModal" class="modal hidden">
         <div class="modal-content">
@@ -639,10 +683,10 @@ All
             <button onclick="verifyPassword()">Go <i class="ti ti-arrow-right"></i>
                 <!-- Best for a Go button -->
             </button>
-            
+
             <button onclick="closeModal('passwordModal')">Close <i class="ti ti-x"></i></button>
-        <button class="forgot-password hidden" id="noteForget" onclick="forgetPassword()">
-                Forget Password? 
+            <button class="forgot-password hidden" id="noteForget" onclick="forgetPassword()">
+                Forget Password?
             </button>
         </div>
     </div>
@@ -666,157 +710,154 @@ All
         </div>
     </div>
 
-<div id="notefullAiPage" class="container hidden">
-  <div class="main-content">
+    <div id="notefullAiPage" class="container hidden ai-feature">
+        <div class="main-content">
 
-    <!-- LEFT SIDEBAR / MOBILE DRAWER -->
-    <aside class="sidebar" id="agentSidebar">
-      <div class="agent-brand">
-       
-         <img src="/notefull.png">
-     
-        <div class="agent-brand-name">Notefull <span class="agent-brand-ai">AI </span></div>
-        
-      </div>
+            <!-- LEFT SIDEBAR / MOBILE DRAWER -->
+            <aside class="sidebar" id="agentSidebar">
+                <div class="agent-brand">
 
-      <button class="new-chat-btn" id="newChatBtn" onclick="createNewChat()">
-        <svg class="chat-icon sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        New chat
-      </button>
+                    <img src="/notefull.png">
 
-      <!--<div class="sidebar-section">
-        <div class="ss-label">Workspace</div>
-        <button class="ss-btn active" id="agentChatNav" onclick="toggleAgentDrawer(false)">
-          <svg class="chat-icon sm" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/></svg>
-          <span>Active chat</span>
-        </button>
-        <button class="ss-btn" id="agentSearchNav" onclick="openAgentSearch()">
-          <svg class="chat-icon sm" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l5 5"/></svg>
-          <span>Search chats</span>
-        </button>
-      </div> -->
+                    <div class="agent-brand-name">Notefull <span class="agent-brand-ai">AI </span></div>
 
-      <div class="sidebar-section" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-        <div class="ss-label">Recent Chats</div>
-        <div class="recent-chat-list" id="recentChatsList">
-          <div class="noChatsMessage" id="noChatsMesage">No recent chats yet</div>
+                </div>
+
+                <button class="new-chat-btn" id="newChatBtn" onclick="createNewChat()">
+                    <svg class="chat-icon sm" viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    New chat
+                </button>
+
+            <div class="sidebar-section" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
+                    <div class="ss-label">Recent Chats</div>
+                    <div class="recent-chat-list" id="recentChatsList">
+                        <div class="noChatsMessage" id="noChatsMesage">No recent chats yet</div>
+                    </div>
+                </div>
+
+
+            </aside>
+
+            <!-- MOBILE DRAWER BACKDROP -->
+            <div class="sidebar-bg" id="bgClose" onclick="toggleAgentDrawer(false)"></div>
+
+
+            <main class="chat-ui">
+
+                <!-- Top Action Bar -->
+                <div class="add-list-header">
+                    <div class="btn-group-left">
+
+
+                        <button class="action-btn" onclick="toggleAgentDrawer(true);">
+                            <i class="ti ti-menu-2"></i>
+                        </button>
+                    </div>
+
+                    <div class="btn-group-right">
+                        <button type="button" class="action-btn" onclick="newChat()">
+                            <i class="ti ti-message-plus"></i>
+                        </button>
+
+                        <button type="button" class="action-btn" onclick="deleteChat()">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Message Canvas -->
+                <section class="chat-section" id="scrollSection">
+
+
+
+                    <div class="welcome-msg" id="welcomeMsg">
+                        <div class="msg-logo">
+                            <i class="ti ti-sparkles"></i>
+                        </div>
+                        <h1 class="msg-title">What can I help with?</h1>
+                        <p class="msg-desc">Chat with Notefull AI directly on your device. Search notes, organize tasks,
+                            edit lists, or start an open conversation.</p>
+
+                        <div class="msg-card-container">
+                            <button class="msg-card" onclick="sendPrompt('What can you help me with?')">
+                                <div class="card-icon">
+                                    <svg class="chat-icon sm" viewBox="0 0 24 24">
+                                        <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="card-title">Explore capabilities</div>
+                                    <div class="card-subtitle">See what Notefull AI can do</div>
+                                </div>
+                            </button>
+
+                            <button class="msg-card" onclick="sendPrompt('Find my notes about meetings.')">
+                                <div class="card-icon">
+                                    <svg class="chat-icon sm" viewBox="0 0 24 24">
+                                        <circle cx="10.8" cy="10.8" r="6.8" />
+                                        <path d="M16 16l5 5" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="card-title">Search my notes</div>
+                                    <div class="card-subtitle">Find and structure information</div>
+                                </div>
+                            </button>
+
+                            <button class="msg-card" onclick="sendPrompt('Create a quick checklist for today.')">
+                                <div class="card-icon">
+                                    <svg class="chat-icon sm" viewBox="0 0 24 24">
+                                        <path d="M9 11l3 3L22 4" />
+                                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="card-title">Create a checklist</div>
+                                    <div class="card-subtitle">Quickly set up tasks and items</div>
+                                </div>
+                            </button>
+
+                            <button class="msg-card" onclick="sendPrompt('Let\'s just chat.')">
+                                <div class="card-icon">
+                                    <svg class="chat-icon sm" viewBox="0 0 24 24">
+                                        <path d="M4 5h16v11H8l-4 4V5z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="card-title">General conversation</div>
+                                    <div class="card-subtitle">Ask questions and brainstorm</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+
+                <div class="prompt-container">
+                    <div class="prompt-box">
+                        <textarea id="agentPromptInput" rows="1" placeholder="Ask Notefull AI" autocomplete="off"
+                            autocorrect="on" spellcheck="true" oninput="autoResizeAgentInput(this)"
+                            onkeydown="handleAgentComposerKey(event)"></textarea>
+
+                        <div class="prompt-btns">
+                            <button class="send-prompt-btn" id="thinkToggleBtn" onclick="toggleThinkMode(this)"
+                                title="Thinking mode (slower)">
+                                <i class="ti ti-brain"></i>
+                            </button>
+                            <button class="send-prompt-btn disabled" id="agentSendBtn" onclick="sendPrompt()"
+                                title="Send message">
+                                <i class="ti ti-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="disclamer-txt">Notefull AI can make mistakes</div>
+                </div>
+
+            </main>
         </div>
-      </div>
-
-      
-    </aside>
-
-    <!-- MOBILE DRAWER BACKDROP -->
-    <div class="sidebar-bg" id="bgClose" onclick="toggleAgentDrawer(false)"></div>
-
-
-    <main class="chat-ui">
-      
-      <!-- Top Action Bar -->
-      <div class="add-list-header">
- <div class="btn-group-left">
-
-
-    <button class="action-btn" onclick="toggleAgentDrawer(true);">
-        <i class="ti ti-menu-2"></i>
-    </button>
-</div>
-
-<div class="btn-group-right">
-    <button type="button" class="action-btn" onclick="newChat()">
-        <i class="ti ti-message-plus"></i>
-    </button>
-
-    <button type="button" class="action-btn" onclick="deleteChat()">
-        <i class="ti ti-trash"></i>
-    </button>
-</div>
-        </div>
-
-      <!-- Scrollable Message Canvas -->
-      <section class="chat-section" id="scrollSection">
-      
-          
-         
-          <div class="welcome-msg" id="welcomeMsg">
-            <div class="msg-logo">
-             <i class="ti ti-sparkles"></i>
-            </div>
-            <h1 class="msg-title">What can I help with?</h1>
-            <p class="msg-desc">Chat with Notefull AI directly on your device. Search notes, organize tasks, edit lists, or start an open conversation.</p>
-            
-            <div class="msg-card-container">
-              <button class="msg-card" onclick="sendPrompt('What can you help me with?')">
-                <div class="card-icon">
-                  <svg class="chat-icon sm" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/></svg>
-                </div>
-                <div>
-                  <div class="card-title">Explore capabilities</div>
-                  <div class="card-subtitle">See what Notefull AI can do</div>
-                </div>
-              </button>
-
-              <button class="msg-card" onclick="sendPrompt('Find my notes about meetings.')">
-                <div class="card-icon">
-                  <svg class="chat-icon sm" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l5 5"/></svg>
-                </div>
-                <div>
-                  <div class="card-title">Search my notes</div>
-                  <div class="card-subtitle">Find and structure information</div>
-                </div>
-              </button>
-
-              <button class="msg-card" onclick="sendPrompt('Create a quick checklist for today.')">
-                <div class="card-icon">
-                  <svg class="chat-icon sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                </div>
-                <div>
-                  <div class="card-title">Create a checklist</div>
-                  <div class="card-subtitle">Quickly set up tasks and items</div>
-                </div>
-              </button>
-
-              <button class="msg-card" onclick="sendPrompt('Let\'s just chat.')">
-                <div class="card-icon">
-                  <svg class="chat-icon sm" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/></svg>
-                </div>
-                <div>
-                  <div class="card-title">General conversation</div>
-                  <div class="card-subtitle">Ask questions and brainstorm</div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-      </section>
-
-      <div class="prompt-container">
-        <div class="prompt-box">
-          <textarea
-            id="agentPromptInput" 
-            rows="1" 
-            placeholder="Ask Notefull AI" 
-            autocomplete="off" 
-            autocorrect="on" 
-            spellcheck="true"
-            oninput="autoResizeAgentInput(this)"
-            onkeydown="handleAgentComposerKey(event)"></textarea>
-          
-          <div class="prompt-btns">
-            <button class="send-prompt-btn" id="thinkToggleBtn" onclick="toggleThinkMode(this)" title="Thinking mode (slower)">
-  <i class="ti ti-brain"></i>
-</button>
-            <button class="send-prompt-btn disabled" id="agentSendBtn" onclick="sendPrompt()" title="Send message">
-             <i class="ti ti-arrow-up"></i>
-            </button>
-          </div>
-        </div>
-        <div class="disclamer-txt">Notefull AI can make mistakes</div>
     </div>
-
-    </main>
-  </div>
-</div>
     <div class="settings-stack">
         <div id="settingsSection" class="container hidden">
             <div class="settings-group">
@@ -831,15 +872,15 @@ All
                         <div class="subtitle">Developer · Version</div>
                     </div>
                 </div>
-                 <div class="card" onclick="showSection('files')">
-                <div class="icon privacy">
-                    <i class="ti ti-sparkles"></i>
+                <div class="card" id="aiSetting" onclick="showSection('files')">
+                    <div class="icon privacy">
+                        <i class="ti ti-sparkles"></i>
+                    </div>
+                    <div class="text-box">
+                        <div class="title3">Notefull AI</div>
+                        <div class="subtitle">Model Management · Download AI</div>
+                    </div>
                 </div>
-               <div class="text-box">
-                    <div class="title3">Notefull AI</div>
-                    <div class="subtitle">Model Management · Download AI</div>
-                </div>
-            </div> 
                 <div class="card" onclick="showSection('privacySection')">
                     <div class="icon privacy">
                         <i class="ti ti-user-shield"></i>
@@ -864,39 +905,39 @@ All
                     </div>
                     <div class="text-box">
                         <div class="title2"> NDSP Updates</div>
-                        <div class="subtitle">Engine Version  · Updates</div>
+                        <div class="subtitle">Engine Version · Updates</div>
                     </div>
                 </div>
-                 <div class="card" onclick="showSection('general')">
+                <div class="card" onclick="showSection('general')">
                     <div class="icon modes">
-   <i class="ti ti-adjustments-horizontal"></i>
+                        <i class="ti ti-adjustments-horizontal"></i>
                     </div>
                     <div class="text-box">
                         <div class="title2">General Mangement</div>
                         <div class="subtitle">Factory Reset · Theme Settings </div>
                     </div>
                 </div>
-           
-            <div class="card hidden" id="dev" onclick="showSection('devSection')">
-                <div class="icon wifi">
-               
+
+                <div class="card hidden" id="dev" onclick="showSection('devSection')">
+                    <div class="icon wifi">
+
+                    </div>
+                    <div class="text-box">
+                        <div class="title2">Developer Options</div>
+                        <div class="subtitle">Features · Misc</div>
+                    </div>
                 </div>
-                <div class="text-box">
-                    <div class="title2">Developer Options</div>
-                    <div class="subtitle">Features · Misc</div>
+                <div class="card" onclick="showSection('notificationSection')">
+                    <div class="icon privacy">
+                        <i class="ti ti-bell"></i>
+                    </div>
+                    <div class="text-box">
+                        <div class="title2">Notifications Settings</div>
+                        <div class="subtitle">Grant Permission · Manage Reminders</div>
+                    </div>
                 </div>
-            </div>
-            <div class="card" onclick="showSection('notificationSection')">
-                <div class="icon privacy">
-                    <i class="ti ti-bell"></i>
-                </div>
-                <div class="text-box">
-                    <div class="title2">Notifications Settings</div>
-                    <div class="subtitle">Grant Permission · Manage Reminders</div>
-                </div>
-            </div>
-           
-            <div class="card" onclick="etc.openMembersSection()">
+
+                <div class="card" onclick="etc.openMembersSection()">
                     <div class="icon modes">
                         <i class="ti ti-lock"></i>
                     </div>
@@ -905,7 +946,7 @@ All
                         <div class="subtitle">Add/remove devices· Requets </div>
                     </div>
                 </div>
-        </div>
+            </div>
         </div>
 
 
@@ -922,11 +963,11 @@ All
         </div>
         <div id="antithreatSection" class="container hidden">
             <button class="modal-button" onclick="showSection('settingsSection')">
-<i class="ti ti-chevron-left"></i>
+                <i class="ti ti-chevron-left"></i>
             </button>
             <div class="section-card">
                 <h2>NDSP Updater</h2>
-                <p>This updates the  engine by connecting to server. It only downloads latest patches from
+                <p>This updates the engine by connecting to server. It only downloads latest patches from
                     server and cannot send data!</p>
                 <div class="info-box">
                     <h3>Release Code: <span id="lastUpdated"></span></h3>
@@ -939,7 +980,7 @@ All
         </div>
         <div id="privacySection" class="container hidden">
             <button class="modal-button" onclick="showSection('settingsSection')">
-<i class="ti ti-chevron-left"></i>
+                <i class="ti ti-chevron-left"></i>
             </button>
             <div class="section-card">
                 <h2>Our Privacy Policy</h2>
@@ -956,7 +997,7 @@ All
         </div>
         <div id="creditSection" class="container hidden">
             <button class="modal-button" onclick="showSection('settingsSection')">
-<i class="ti ti-chevron-left"></i>
+                <i class="ti ti-chevron-left"></i>
             </button>
             <div class="section-card">
                 <h2>Credits and links</h2>
@@ -983,7 +1024,7 @@ All
             <div class=" section-card">
                 <h2>About App</h2>
                 <div class="info-box"><img class="brand-t" src="notefull.png">
-                    <h4>App Version: v26.10 Beta1</h4>
+                    <h4>App Version: v26.10</h4>
                 </div>
                 <a href="https://play.google.com/store/apps/details?id=app.notefull.com&amp;hl=en">
                     <button>App Updates</button>
@@ -1048,7 +1089,8 @@ All
                         <span class="toggle-slider"></span>
                     </label>
                 </div>
-                <p id="scary" style="color: red;" class="hidden">NDSP: OS not responding <strong>Fatal Error exception, automated disbaling enabled!</strong> </p>
+                <p id="scary" style="color: red;" class="hidden">NDSP: OS not responding <strong>Fatal Error exception,
+                        automated disbaling enabled!</strong> </p>
             </div>
 
         </div>
@@ -1062,7 +1104,7 @@ All
                 <p id="notificationStatus" style="color: red;">Permisson is not granted</p>
                 <button onclick="callNotificationPopUp()">Grant</button>
                 <div class="toggle-container">
-                    <span class="toggle-label">Allow Reminders to use system Notifications</span>
+                    <span class="toggle-label">Allow Reminders to use system Notifications (Coming Soon)</span>
                     <label class="toggle-switch">
                         <input type="checkbox" disabled checked>
 
@@ -1083,27 +1125,11 @@ All
                     <p>Once excuted, your data WILL BE WIPED FOREVER</p>
                 </div>
             </div>
-           <!--- <div class="section-card">
-                <p>You can choose a .backup file from colorNote</p>
-              
-<div class="import-container">
-  <input 
-    type="file" 
-    id="colornoteFileInput" 
-    accept=".backup,.doc" 
-    class="sr-only" 
-    style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;"
-  onchange="importColorNoteBackup()"
-    />
-  <label for="colornoteFileInput" class="import-btn">
-    Select ColorNote Backup (.backup)
-  </label>
-</div> </div>-->
-   
-            <div class="section-card">
-                <h2>Theme (NEW) </h2>
+            
+<div class="section-card">
+                <h4>Theme and Style</h4>
                 <div class="toggle-container">
-                    <span class="toggle-label">System default theme</span>
+                    <span class="toggle-label">Follow System Theme (Recommended)</span>
                     <label class="toggle-switch">
                         <input type="checkbox" checked onchange="toggleSystemTheme()">
 
@@ -1113,166 +1139,190 @@ All
             </div>
 
         </div>
-        <!-- ==========================================================================
-     APP STORAGE & FILE MANAGER (Replaces legacy AI Manager)
-     ========================================================================== -->
-<div class="container hidden" id="files">
-  <div class="files-header-bar">
-    <button class="modal-button" onclick="showSection('settingsSection')">
-      <i class="ti ti-chevron-left"></i>
-    </button>
-    
-  </div>
-    <h2>Notefull AI Settings</h2>
-  <div class="section-card">
 
-    <div class="storage-summary-banner">
-      <div class="storage-meta">
-        <span class="storage-label">AI file Size</span>
-        <h3 id="totalFilesSize">Calculating...</h3>
-      </div>
-      <button class="refresh-files-btn" onclick="refreshAppFilesList()" title="Refresh files">
-        <i class="ti ti-refresh"></i>
-      </button>
-    </div>
+        <div class="container hidden" id="files">
+            <div class="files-header-bar">
+                <button class="modal-button" onclick="showSection('settingsSection')">
+                    <i class="ti ti-chevron-left"></i>
+                </button>
 
-    <!-- Live Files List -->
-    <div class="section-label" style="margin-top: 14px;">Stored Models</div>
-    <div id="appFilesList" class="app-files-list">
-      <div class="file-item-placeholder">Scanning internal directory...</div>
-    </div>
-  </div>
+            </div>
+            <h2>Notefull AI Settings</h2>
+            <div class="section-card">
+<h4>Space Occupied by AI</h4>
+                <div class="storage-summary-banner">
+                    <div class="storage-meta">
+                        <span class="storage-label">AI file Size</span>
+                        <h3 id="totalFilesSize">Calculating...</h3>
+                    </div>
+                    <button class="refresh-files-btn" onclick="refreshAppFilesList()" title="Refresh files">
+                        <i class="ti ti-refresh"></i>
+                    </button>
+                </div>
 
-<div class="section-card hidden" id="aiInstallSection">
-  <div class="installer-heading">
-    <div class="installer-icon">
-      <i class="ti ti-sparkles"></i>
-    </div>
-    <div>
-      <h2 style="margin: 0; font-size: 17px; font-weight: 800;">Install AI Engine</h2>
-      <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--muted, #64748b);">
-        Choose an on-device model to download. Models run 100% offline.
-      </p>
-    </div>
-  </div>
+                <!-- Live Files List -->
+                <div class="section-label" style="margin-top: 14px;">Stored Models</div>
+                <div id="appFilesList" class="app-files-list">
+                    <div class="file-item-placeholder">Scanning internal directory...</div>
+                </div>
+            </div>
 
-  <div class="installer-tier-list">
+            <div class="section-card hidden" id="aiInstallSection">
+                <div class="installer-heading">
+                    <div class="installer-icon">
+                        <i class="ti ti-sparkles"></i>
+                    </div>
+                    <div>
+                        <h2 style="margin: 0; font-size: 17px; font-weight: 800;">Install AI Engine</h2>
+                        <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--muted, #64748b);">
+                            Select Gemma 4 to continue towards download
+                        </p>
+                    </div>
+                </div>
+
+<div class="installer-tier-list">
     <div class="installer-card selected" id="tierCard-full" onclick="selectInstallerTier('full')">
-              <div class="installer-radio">
-        <div class="radio-dot"></div>
-      </div>
-      <div class="installer-details">
-        <div class="installer-header">
-          <span class="installer-title">Notefull AI Advanced (Gemma 4 E2B)</span>
-          <span class="installer-badge badge-full">~2.4 GB • Deep Thinking</span>
+        <div class="installer-radio">
+            <div class="radio-dot"></div>
         </div>
-        <p class="installer-desc">
-          Flagship hybrid reasoning model with step-by-step thinking mode and multi-step tool execution. Requires 8 GB+ RAM.
-        </p>
-      </div>
+        <div class="installer-details">
+            <div class="installer-header">
+                <span class="installer-title">Google's Gemma 4 for Notefull AI</span>
+                <span class="installer-badge badge-full">~2.4 GB • Thinking Mode</span>
+            </div>
+            <p class="installer-desc">
+                Flagship hybrid reasoning model with deep thinking mode and tool
+                execution. Requires 8 GB+ RAM.
+            </p>
+        </div>
     </div>
 
-    <!-- Option 3: Disable AI -->
-    <div class="installer-card" id="tierCard-disable" disbaled">
-     
-      <div class="installer-details">
-        <div class="installer-header">
-          <span class="installer-title">More Models Coming soon...</span>
-          <span class="installer-badge badge-off">Unavailable • In Developemnt</span>
+    <div class="installer-card" id="tierCard-off" onclick="selectInstallerTier('off')">
+        <div class="installer-radio">
+            <div class="radio-dot"></div>
         </div>
-        <p class="installer-desc">
-        You would be able to choose different versions of Notefull AI i.e different models
-        </p>
-      </div>
+        <div class="installer-details">
+            <div class="installer-header">
+                <span class="installer-title">Pure Notes and Lists</span>
+                <span class="installer-badge badge-off">~0 MB • Disable AI</span>
+            </div>
+            <p class="installer-desc">
+                Choosing this option will REMOVE Notefull AI-related features from the app. AI can be re-enabled anytime in AI Settings.
+            </p>
+        </div>
     </div>
-  </div>
 
-  <button id="startInstallBtn" class="installer-submit-btn" onclick="confirmAndDownloadFromFiles('full')">
+    <!-- Option 3: Custom models (non-clickable) -->
+    <div class="installer-card" id="tierCard-custom" style="opacity: 0.6; pointer-events: none;">
+        <div class="installer-details">
+            <div class="installer-header">
+                <span class="installer-title">Support for custom models coming soon!</span>
+                <span class="installer-badge badge-off">Unavailable • In Development</span>
+            </div>
+            <p class="installer-desc">
+                You will be able to enter your own custom download URLs and download any model.
+            </p>
+        </div>
+    </div>
+</div>
+
+<button id="startInstallBtn" class="installer-submit-btn" onclick="confirmAndDownloadFromFiles('full')">
     <i class="ti ti-download"></i>
     <span>Start Installation</span>
-  </button>
-</div>
-  <div class="section-card">
-    <h4>Danger Zone</h4>
-    <p>If you click button below. It will REMOVE ALL AI features from Notefull. To revert, you would need to re-download AI if you already had downloaded before</p>
-<button class="delete-btn" onclick="deleteAi()">Delete Notefull AI</button> 
-</div>
-</div>
-<div id="membersSection" class="container hidden">
-     <button class="modal-button" onclick="showSection('settingsSection')">
-      <i class="ti ti-chevron-left"></i>
-    </button>
-    <h2 id="mainHeading">Manage Devices</h2>
-    <div class="tab-container" id="tabs">
-        <div id="membersTab" class="tab active" onclick="etc.switchTab('tabs', 'membersTab', 'devices')">
-            <span class="tab-name">Devices</span>
+</button>
+            </div>
+            <div class="section-card">
+                <h4>Danger Zone</h4>
+                 <div class="toggle-container">
+                    <span class="toggle-label">Disable Notefull AI</span>
+                    <label class="toggle-switch">
+                        <input id="aiToggle" type="checkbox" onchange="toggleAI(this)">
+ <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <br>
+                <p>If you click button below. It will REMOVE ALL AI features from Notefull. To revert, you would need to
+                    re-download AI if you already had downloaded before</p>
+                <button class="delete-btn" onclick="deleteAi()">Delete Notefull AI</button>
+            </div>
         </div>
-        <div id="requestsTab" class="tab" onclick="etc.switchTab('tabs', 'requestsTab', 'requests')">
-            <span class="tab-name">Requests</span>
+        <div id="membersSection" class="container hidden">
+            <button class="modal-button" onclick="showSection('settingsSection')">
+                <i class="ti ti-chevron-left"></i>
+            </button>
+            <h2 id="mainHeading">Manage Devices</h2>
+            <div class="tab-container" id="tabs">
+                <div id="membersTab" class="tab active" onclick="etc.switchTab('tabs', 'membersTab', 'devices')">
+                    <span class="tab-name">Devices</span>
+                </div>
+                <div id="requestsTab" class="tab" onclick="etc.switchTab('tabs', 'requestsTab', 'requests')">
+                    <span class="tab-name">Requests</span>
+                </div>
+            </div>
+            <div class="devices-section" id="devices">
+                <div class="device-container">
+                    <div class="section-label">Active Devices</div>
+                    <div id="deviceList"></div>
+                    <div id="noDevicesMessage">No devices yet! Click Add Device to add a device</div>
+                </div>
+                <button class="members-btn" onclick="etc.showAddDeviceSection()">Add Device</button>
+            </div>
+            <div class="section-card hidden" id="addDevice">
+                <h2>Add a device</h2>
+                <button class="modal-button" onclick="etc.backtoDevices()"> <i class="ti ti-chevron-left"></i></button>
+                <div class="methods-container" id="method1">
+                    <div class="qr-code-container">
+                        <div id="qr"></div>
+                        <p>Scan this QR code to connect a device</p>
+                    </div>
+                    <div class="code-container">
+                        <div class="code"></div>
+                        <p>Enter this code on the other device to connect</p>
+                    </div>
+
+                </div>
+                <div class="methods-container hidden" id="method2">
+                    <div class="qr-code-container">
+                        <button class="scan-qr" id="scanBtn" onclick="etc.scanMethod()">Scan a QR</button>
+                    </div>
+
+                    <div class="code-container">
+                        <input id="enteredCode" placeholder="Enter a 6-digit code" class="code-input">
+                    </div>
+                </div>
+                <div class="method-switch">
+                    <p class="switch-text" id="switchText" onclick="etc.showConnectSection('method2')">Scan a QR code or
+                        enter a Code instead</p>
+                </div>
+            </div>
+            <div class="devices-section hidden" id="requests">
+                <div class="section-label">Incoming Requests for shared Lists</div>
+                <div id="requetsContainer" class="requets-container"></div>
+                <div id="noRequestsMessage">No requests yet!</div>
+            </div>
         </div>
     </div>
-    <div class="devices-section" id="devices">
-        <div class="device-container">
-<div class="section-label">Active Devices</div>
-<div id="deviceList"></div>
-<div id="noDevicesMessage">No devices yet! Click Add Device to add a device</div>
+    <div class="connecting-modal hidden" id="connectingModal">
+        <div class="main-content">
+            <div class="spinner"></div>
+            <p class="main-content-text" id="connectingText">Connecting to device...</p>
+        </div>
     </div>
-    <button class="members-btn" onclick="etc.showAddDeviceSection()">Add Device</button>
-</div>
-<div class="section-card hidden" id="addDevice">
-    <h2>Add a device</h2>
-    <button class="modal-button" onclick="etc.backtoDevices()"> <i
-                    class="ti ti-chevron-left"></i></button>
-    <div class="methods-container" id="method1">
-    <div class="qr-code-container">
-<div id="qr"></div>
-<p>Scan this QR code to connect a device</p>
-    </div>
-<div class="code-container">
-    <div class="code"></div>
-    <p>Enter this code on the other device to connect</p>
-</div>
-
-</div>
-<div class="methods-container hidden" id="method2">
-    <div class="qr-code-container">
-        <button class="scan-qr" id="scanBtn" onclick="etc.scanMethod()">Scan a QR</button>
+    <div class="modal hidden" id="displayNameModal">
+        <div class="modal-content">
+            <h2>Enter your display name</h2>
+            <p>This will be visble to all devices you connect with</p>
+            <input class="display-name" id="displayName" placeholder="Your Device Name">
+            <button onclick="NC.setDisplayName()">Set Name</button>
+        </div>
     </div>
 
-<div class="code-container">
-    <input id="enteredCode" placeholder="Enter a 6-digit code" class="code-input">
-</div>
-</div>
-<div class="method-switch">
-    <p class="switch-text" id="switchText" onclick="etc.showConnectSection('method2')">Scan a QR code or enter a Code instead</p>
-</div>
-</div>
-<div class="devices-section hidden" id="requests">
-    <div class="section-label">Incoming Requests for shared Lists</div>
-    <div id="requetsContainer" class="requets-container"></div>
-    <div id="noRequestsMessage">No requests yet!</div>
-</div>
+    <div id="aiDownloadPill" class="pill hidden">
+        <div
+            style="width: 14px; height: 14px; border: 2px solid #38bdf8; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;">
+        </div>
+        <span id="aiDownloadPillText">Downloading AI: 0%</span>
     </div>
-    </div>
-<div class="connecting-modal hidden" id="connectingModal">
-<div class="main-content">
-    <div class="spinner"></div>
-    <p class="main-content-text" id="connectingText">Connecting to device...</p>
-</div>
-</div>
-<div class="modal hidden" id="displayNameModal">
-    <div class="modal-content">
-          <h2>Enter your display name</h2>
-       <p>This will be visble to all devices you connect with</p>
-        <input class="display-name" id="displayName" placeholder="Your Device Name">
-        <button onclick="NC.setDisplayName()">Set Name</button>
-    </div>
-</div>
-  
-<div id="aiDownloadPill" class="pill hidden">
-  <div style="width: 14px; height: 14px; border: 2px solid #38bdf8; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-  <span id="aiDownloadPillText">Downloading AI: 0%</span>
-</div>
     <div id="aiSection" class="container hidden">
         <div class="outdated-banner hidden" id="updateWarn">
             <div class="outdated-icon">
@@ -1284,7 +1334,8 @@ All
             </div>
             <div class="outdated-body">
                 <div class="outdated-title">NDSP is outdated</div>
-                <div class="outdated-desc">A newer version is available with better security. PLease upgrade for your safety. It's free and takes a moment</div>
+                <div class="outdated-desc">A newer version is available with better security. PLease upgrade for your
+                    safety. It's free and takes a moment</div>
                 <div class="outdated-link" onclick="openAntithreat();">Update in Settings →</div>
             </div>
         </div>
@@ -1388,22 +1439,21 @@ All
     </div>
     <script src="js/storage-confg.js"></script>
     <script src="js/script.js"></script>
-    <script src="js/selectionManager.js"></script>
     <script src="js/notes.js"></script>
     <script src="js/lists.js"></script>
-    <script src="js/colornote_merge.js"></script>
-     <script src="js/shared-lists.js"></script>
-    <script src="js/NotefullConnect/protocol.js"></script>
-    <script src="js/NotefullConnect/protocol-etc.js"></script>
-    <script src="js/NotefullConnect/shared-list-protocol.js"></script>
-    <script src="js/NotefullConnect/shared-list-helper.js"></script>
-<script src="js/reaminders.js"></script>
+    <script src="js/shared-lists.js"></script>
+        <script src="js/selectionManager.js" defer></script>
+    <script src="js/NotefullConnect/protocol.js" defer></script>
+    <script src="js/NotefullConnect/protocol-etc.js" defer></script>
+    <script src="js/NotefullConnect/shared-list-protocol.js" defer></script>
+    <script src="js/NotefullConnect/shared-list-helper.js" defer></script>
+    <script src="js/reaminders.js"></script>
     <script src="js/page-load.js"></script>
-    <script src="js/ai-engine.js"></script>
-    <script src="js/ai-chat.js"></script>
+    <script src="js/ai-engine.js" defer></script>
+    <script src="js/ai-chat.js" defer></script>
     <script src="js/ui.js"></script>
     <script src="js/settings.js"></script>
-<script src="js/ai-tools.js"></script>
+    <script src="js/ai-tools.js" defer></script>
 </body>
 
 </html>

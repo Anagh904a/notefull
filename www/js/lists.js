@@ -365,6 +365,7 @@ function cancelList() {
   if (homeTab) {
     setActive(homeTab);
     showSection('combinedContainer');
+    setFilter('all');
   };
   }
 async function saveList() {
@@ -424,6 +425,8 @@ document.getElementById('bottomBar').classList.remove("hidden");
   if (homeTab) {
     setActive(homeTab);
     showSection('combinedContainer');
+    setFilter('all');
+
   };
 }
 function verifyListPassword() {

@@ -13,6 +13,16 @@ localforage.getItem("deletedLists").then(data => {
     rebuildDeletedLists();
     displayDeletedLists();
 });
+
+function rebuildDeletedLists() {
+    deletedListsMap = {};
+    deletedLists.forEach(l => deletedListsMap[l.id] = l);
+}
+
+function rebuildDeletedNotes() {
+    deletedNotesMap = {};
+    deletedNotes.forEach(l => deletedNotesMap[l.id] = l);
+}
 let selectionMode = false;
 let selectedCount = 0;
 
@@ -21,41 +31,22 @@ function showSelectionMode() {
     const nav = document.getElementById('bottomBar');
     const sort = document.getElementById('titleBar');
     const sortmain = document.getElementById('sort');
+
     toolbar.classList.add('active');
     nav.classList.add('hidden');
     sort.classList.add('hidden');
     sortmain.classList.add('hidden');
     selectionMode = true;
-   
 
-    const noteWrapper = document.querySelectorAll('.note-wrapper');
-    const listWrapper = document.querySelectorAll(".list-wrapper");
-    noteWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box');
-        const note = wrapper.querySelector('.note');
-        if (box) {
-            box.classList.remove('hidden');
-        }
-        note.classList.add('select');
+    const wrappers = document.querySelectorAll('.note-wrapper, .list-wrapper');
+    wrappers.forEach(wrapper => {
+        wrapper.querySelector('.select-box')?.classList.remove('hidden');
+        wrapper.querySelector('.note, .list')?.classList.add('select');
     });
-    listWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box');
-        const list = wrapper.querySelector('.list');
-        if (box) {
-            box.classList.remove('hidden');
-        }
-        list.classList.add('select');
+
+    requestAnimationFrame(() => {
+        wrappers.forEach(w => w.classList.add('selecting'));
     });
-}
-
-function rebuildDeletedLists() {
-deletedListsMap = {};
-deletedLists.forEach(l => deletedListsMap[l.id] = l);
-}
-
-function rebuildDeletedNotes() {
-deletedNotesMap = {};
-deletedNotes.forEach(l => deletedNotesMap[l.id] = l);
 }
 
 function closeSelectionMode() {
@@ -63,40 +54,31 @@ function closeSelectionMode() {
     const nav = document.getElementById('bottomBar');
     const sort = document.getElementById('titleBar');
     const sortmain = document.getElementById('sort');
+
     toolbar.classList.remove('active');
     sortmain.classList.remove('hidden');
     nav.classList.remove('hidden');
     sort.classList.remove('hidden');
     selectionMode = false;
-    const noteWrapper = document.querySelectorAll('.note-wrapper');
-    const listWrapper = document.querySelectorAll('.list-wrapper');
-    noteWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box');
-        const note = wrapper.querySelector('.note');
-        if (box) {
-            box.classList.add('hidden');
-        }
-        note.classList.remove('select');
-        note.classList.remove('selected')
+
+    const wrappers = document.querySelectorAll('.note-wrapper, .list-wrapper');
+    wrappers.forEach(wrapper => {
+        wrapper.classList.remove('selecting');
+        wrapper.querySelector('.note, .list')?.classList.remove('select', 'selected');
     });
-    listWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box');
-        const list = wrapper.querySelector('.list');
-        if (box) {
-            box.classList.add('hidden');
+
+    document.getElementById('selected-count').innerHTML = 0;
+    selectedCount = 0;
+
+    setTimeout(() => {
+        wrappers.forEach(w => w.querySelector('.select-box')?.classList.add('hidden'));
+        renderItems();
+        const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
+        if (homeTab) {
+            setActive(homeTab);
+            showSection('combinedContainer');
         }
-        list.classList.remove('select');
-        list.classList.remove('selected')
-    });
-     const counter = document.getElementById('selected-count');
-     counter.innerHTML = 0;
-     selectedCount = 0;
-    renderItems();
-     const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
-  if (homeTab) {
-    setActive(homeTab);
-    showSection('combinedContainer');
-  };
+    }, 280);
 }
 
 function selectNote(noteId) {
@@ -277,73 +259,60 @@ let trashCount = 0;
 function showTrashMode() {
     const toolbar = document.getElementById('trash-toolbar');
     const nav = document.getElementById('bottomBar');
+    const sort = document.getElementById('titleBar');
+    const sortmain = document.getElementById('sort');
 
-toolbar.classList.add('active');
+    sort.classList.add('hidden');
+    sortmain.classList.add('hidden');
     nav.classList.add('hidden');
-
-    trashMode = true;
     document.getElementById('trashBtn').classList.add('hidden');
+    toolbar.classList.remove('hidden');
+    toolbar.classList.add('active');
+    trashMode = true;
 
-    const deletedNoteWrapper = document.querySelectorAll('.trash-note-wrapper');
-    const deletedListWrapper = document.querySelectorAll(".trash-list-wrapper");
-    deletedNoteWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box-trash');
-        const note = wrapper.querySelector('.trash-note');
-        if (box) {
-            box.classList.remove('hidden');
-        }
-        note.classList.add('select');
+    const wrappers = document.querySelectorAll('.trash-note-wrapper, .trash-list-wrapper');
+    wrappers.forEach(wrapper => {
+        wrapper.querySelector('.select-box-trash')?.classList.remove('hidden');
+        wrapper.querySelector('.trash-note, .trash-list')?.classList.add('select');
     });
-    deletedListWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box-trash');
-        const list = wrapper.querySelector('.trash-list');
-        if (box) {
-            box.classList.remove('hidden');
-        }
-        list.classList.add('select');
+
+    requestAnimationFrame(() => {
+        wrappers.forEach(w => w.classList.add('selecting'));
     });
 }
+
 function closeTrashMode() {
     const toolbar = document.getElementById('trash-toolbar');
     const nav = document.getElementById('bottomBar');
+    const sort = document.getElementById('titleBar');
+    const sortmain = document.getElementById('sort');
 
     toolbar.classList.remove('active');
+    sort.classList.remove('hidden');
+    sortmain.classList.remove('hidden');
     nav.classList.remove('hidden');
-  
-   trashMode = false;
     document.getElementById('trashBtn').classList.remove('hidden');
-    const noteWrapper = document.querySelectorAll('.trash-note-wrapper');
-    const listWrapper = document.querySelectorAll('.trash-list-wrapper');
-    noteWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box-trash');
-        const note = wrapper.querySelector('.trash-note');
-        if (box) {
-            box.classList.add('hidden');
-        }
-        note.classList.remove('select');
-        note.classList.remove('selected')
+    trashMode = false;
+
+    const wrappers = document.querySelectorAll('.trash-note-wrapper, .trash-list-wrapper');
+    wrappers.forEach(wrapper => {
+        wrapper.classList.remove('selecting');
+        wrapper.querySelector('.trash-note, .trash-list')?.classList.remove('select', 'selected');
     });
-    listWrapper.forEach(wrapper => {
-        const box = wrapper.querySelector('.select-box-trash');
-        const list = wrapper.querySelector('.trash-list');
-        if (box) {
-            box.classList.add('hidden');
-        }
-        list.classList.remove('select');
-        list.classList.remove('selected')
-    });
-     const counter = document.getElementById('trash-count');
-     counter.innerHTML = 0 + " Selected";
+
     trashCount = 0;
-    renderItems();
-    renderItems();
-    displayDeletedNotes();
-    displayDeletedLists();
+
+    setTimeout(() => {
+        wrappers.forEach(w => w.querySelector('.select-box-trash')?.classList.add('hidden'));
+        renderItems();
+        displayDeletedNotes();
+        displayDeletedLists();
+        setFilter('all');
+    }, 280);
 }
 
 function selectDeletedNote(noteId) {
     const note = deletedNotesMap[noteId];
-      const counter = document.getElementById('trash-count')
       const noteEl = document.querySelector(`.trash-note-wrapper[data-id="${noteId}"] .trash-note`);
     if (note != null) {
         note.selected = !note.selected;
@@ -355,13 +324,11 @@ function selectDeletedNote(noteId) {
             trashCount--
             noteEl.classList.remove('selected');
         }
-        counter.innerHTML = trashCount + " Selected";
     }
 }
 
 function selectDeletedList(listId) {
     const list = deletedListsMap[listId];
-     const counter = document.getElementById('trash-count');
      const listEl = document.querySelector(`.trash-list-wrapper[data-id="${listId}"] .trash-list`);
     if (list != null) {
         list.selected = !list.selected;
@@ -372,17 +339,14 @@ function selectDeletedList(listId) {
             trashCount--
             listEl.classList.remove("selected");
         }
-        counter.innerHTML = trashCount + " Selected";
     }
 }
 
 function emptyTrash() {
     const note = document.querySelectorAll('.trash-note-wrapper');
     const list = document.querySelectorAll('.trash-list-wrapper');
-    const counter = document.getElementById('trash-count');
    
     trashCount = 0;
-counter.innerHTML = trashCount + " Selected";
 
 note.forEach(noteWrapper => {
 const noteId = noteWrapper.dataset.id;
@@ -417,7 +381,6 @@ deleteSelectedforever();
 }
 
 async function deleteSelectedforever() {
-    const mode = localStorage.getItem('mode'); 
 
 if (!await showConfirmToast({
     title: 'Delete forever?',

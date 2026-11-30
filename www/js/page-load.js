@@ -87,6 +87,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const advSecurity = document.getElementById("aiToggle");
+  const advSecurityState = localStorage.getItem("DisbalkeAIAuto");
+  if (advSecurity) {
+    if (advSecurityState === null || advSecurityState === "false") {
+      advSecurity.checked = false;
+    } else {
+      advSecurity.checked = true;
+    }
+    
+  }
+});
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".container").forEach((section) => {
     section.classList.add("hidden");
@@ -105,6 +117,24 @@ function closeModal(modal) {
   modalId.classList.add('hidden');
 }
 
+function syncAiVisibility() {
+
+  const disabled = localStorage.getItem('DisbalkeAIAuto') === 'true';
+
+  document.querySelectorAll('.ai-feature').forEach(el => {
+    el.classList.toggle('invisible', disabled);
+  });
+  
+  if (disabled === true)  {
+     document.getElementById('ndspb').classList.remove('hidden');
+} else {
+       document.getElementById('ndspb').classList.add('hidden');
+}
+}
+
+document.addEventListener('DOMContentLoaded', syncAiVisibility);
+
+
 document.addEventListener("DOMContentLoaded", function () {
   const saved = localStorage.getItem('mode') || 'balanced';
   const options = document.querySelectorAll('.mode-option');
@@ -117,152 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
   localStorage.setItem('mode', saved);
 });
 
-function displayNotes() {
-  const container = document.getElementById("itemsContainer");
-  if (!container) return;
-
-  notes.forEach((note) => {
-    if (note.selected === undefined || note.selected === true) {
-      note.selected = false;
-    }
-
-    const noteDiv = document.createElement("div");
-    const noteDate = new Date(note.date);
-    const formattedDate = formatDate(noteDate);
-    const lockIndicator = note.password && note.password !== "" 
-      ? '<div class="lock-indicator"><i class="ti ti-lock"></i></div>' 
-      : "";
-
-    const remainderElement = note.remainderEnabled === true && note.remainderTime
-      ? `<div class="remainder-pill" id="note-pill-${note.id}">
-           <i class="ti ti-hourglass"></i> 
-           <span class="remainder-text" id="note-remainder-${note.id}">${getReminderText(note.remainderTime)}</span>
-         </div>`
-      : "";
-
-    let noteText = "";
-    if (!note) {
-      noteText = "Invalid Note";
-    }
-    const isTooLong = note.content && note.content.length > 100;
-    const htmlRegex = /<\/?(br|b|strong|i|em|span|u|ins|ul|ol|li)(\s[^>]*)?\/?>/i;
-    const HTML = htmlRegex.test(note.content);
-
-    if (note.password) {
-      noteText = "Locked Note";
-    } else if (isTooLong) {
-      noteText = "Content Too Large To Display";
-    } else if (HTML) {
-      noteText = "Formatted note text cannot be displayed";
-    } else {
-      noteText = note.content || "Empty Note";
-    }
-
-    noteDiv.innerHTML = `
-      <div id="noteWrapper" class="note-wrapper" data-id="${note.id}">
-        <input type="checkbox" id="selectBoxNote" onchange="selectNote('${note.id}')" class="select-box hidden">
-        <div class="note" onclick="openNote('${note.id}')">
-          <span class="note-date">${formattedDate}</span>   
-          ${remainderElement}
-          <div class="note-header">
-            <h4>${note.title}</h4>
-            ${lockIndicator}
-          </div>
-          <div class="note-text">${noteText}</div>
-        </div>
-      </div>
-    `;
-    container.appendChild(noteDiv);
-  });
-}
-
-function displayLists() {
-  const container = document.getElementById("itemsContainer");
-  if (!container) return;
-  // NOTE: container.innerHTML = "" removed from here so notes are not wiped out
-
-  lists.forEach((list) => {
-    if (list.selected === undefined || list.selected === true) {
-      list.selected = false;
-    }
-
-    const listDiv = document.createElement("div");
-    const listDate = new Date(list.date);
-    const formattedDate = formatDate(listDate);
-    const loclIndicator = list.password && list.password !== "" ? ' <i class="ti ti-lock"></i>' : "";
-    
-    let progressHTML = "";
-    if (list.items && list.items.length > 0) {
-      const total = list.items.length;
-      const checked = list.items.filter(item => item.checked).length;
-      const percent = (checked / total) * 100;
-      progressHTML = `
-        <div class="list-progress">
-          <small>${Math.round(percent)}% Completed</small>
-          <progress value="${percent}" max="100" id="list-bar"></progress>
-        </div>
-      `;
-    }
-
-    const listRemainderElement = list.remainderEnabled
-      ? `<div class="remainder-pill" id="list-pill-${list.id}">
-           <i class="ti ti-hourglass"></i> 
-           <span class="remainder-text" id="list-remainder-${list.id}">${getReminderText(list.remainderTime)}</span>
-         </div>`
-      : "";
-
-    listDiv.innerHTML = `
-      <div class="list-wrapper" id="listWrapper" data-id="${list.id}">
-        <input type="checkbox" id="selectBoxList" onchange="selectList('${list.id}')" class="select-box hidden">
-        <div class="list" onclick="openList('${list.id}')">   
-          <i class="ti ti-list"></i>
-          <span class="note-date">${formattedDate}</span>
-          ${listRemainderElement}
-          <div class="note-header">
-            <h4>${list.title}</h4>
-            ${loclIndicator}
-          </div>
-          ${progressHTML} 
-        </div>
-      </div>
-    `;
-    container.appendChild(listDiv);
-  });
-}
-
-function displaysharedLists() {
-  const container = document.getElementById("itemsContainer");
-  if (!container) return;
-
-  sharedLists.forEach(list => {
-    const listDiv = document.createElement("div");
-    let progressHTML = "";
-
-    if (list.items?.length) {
-      const total = list.items.length;
-      const checked = list.items.filter(item => item.checked).length;
-      const percent = (checked / total) * 100;
-
-      progressHTML = `
-        <div class="list-progress">
-          <small>${Math.round(percent)}% Completed</small>
-          <progress value="${percent}" max="100"></progress>
-        </div>
-      `;
-    }
-
-    listDiv.innerHTML = `
-      <div class="list" onclick="openSharedList('${escapeSlHtml(list.id)}')">
-        <i class="ti ti-list"></i>
-        <div class="note-header">
-          <h4>${escapeSlHtml(list.title)}</h4>
-        </div>
-        ${progressHTML}
-      </div>
-    `;
-    container.appendChild(listDiv);
-  });
-}
 
 /**
  * Unified Coordinator: Clears once, runs active filters, 

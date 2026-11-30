@@ -134,6 +134,7 @@ async function deleteThisNote() {
     rebuildNotes();
     renderItems();
     showSection('combinedContainer');
+      setFilter('all');
     currentNoteId = null;
     document.getElementById("bottomBar").classList.remove("hidden");
     displayDeletedNotes();
@@ -156,7 +157,8 @@ function cancelNote() {
  const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
   if (homeTab) {
     setActive(homeTab);
-    showSection('combinedContainer');
+showSection('combinedContainer');   
+setFilter('all');
   };
 }
 async function saveNote() {
@@ -227,6 +229,7 @@ async function saveNote() {
   rebuildNotes();
   renderItems();
   showSection('combinedContainer');
+  setFilter('all');
   currentNoteId = null;
 
   const bottomBar = document.getElementById("bottomBar");
@@ -234,7 +237,8 @@ async function saveNote() {
    const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
   if (homeTab) {
     setActive(homeTab);
-    showSection('combinedContainer');
+showSection('combinedContainer'); 
+ setFilter('all');
   };
 }
 //This function basically handles autosaving a note, it also supports updating a note preventing data loss and also supports creating a note by passing title and content
@@ -571,6 +575,7 @@ function openNote(noteId) {
     modal.classList.remove("hidden");
     modal.dataset.noteId = note.id;
     document.getElementById('passwordInput').value = "";
+
   } else {
     showNoteContent(note);
   }

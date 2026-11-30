@@ -56,7 +56,8 @@ await new Promise(r => setTimeout(r, 1000));
        const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
   if (homeTab) {
     setActive(homeTab);
-    showSection('combinedContainer');
+    showSection('combinedContainer')  
+    setFilter('all');
   };
       updateProgress = 0;
     }, 2000);
@@ -630,21 +631,29 @@ async function purgeAiModel(filePath) {
   }
 }
 
-// 4. Installer Option Card Selection
 function selectInstallerTier(tier) {
   chosenInstallTier = tier;
 
-  document.querySelectorAll(".installer-tier-list .tier-card").forEach(card => {
-    card.classList.toggle("selected", card.id === `tierCard-${tier === 'disbale-ai' ? 'disable' : tier}`);
+  document.querySelectorAll(".installer-tier-list .installer-card").forEach(card => {
+    card.classList.toggle("selected", card.id === `tierCard-${tier}`);
   });
 
   const installBtn = document.getElementById("startInstallBtn");
-  if (installBtn) {
-    if (tier === "disbale-ai") {
-      installBtn.innerHTML = '<i class="ti ti-check"></i> Apply & Keep AI Disabled';
-    } else {
-      installBtn.innerHTML = '<i class="ti ti-download"></i> Yah! Wonderful selection! Continue?';
-    }
+  if (!installBtn) return;
+
+  if (tier === "off") {
+    installBtn.innerHTML = '<i class="ti ti-check"></i><span>Apply & Keep AI Disabled</span>';
+    installBtn.onclick = () => {
+      const aiToggle = document.getElementById("aiToggle");
+      if (aiToggle) {
+        aiToggle.checked = true;
+        toggleAI(aiToggle);
+      }
+      showSection("files");
+    };
+  } else {
+    installBtn.innerHTML = '<i class="ti ti-download"></i><span>Yah! Wonderful selection! Continue?</span>';
+    installBtn.onclick = () => confirmAndDownloadFromFiles("full");
   }
 }
 
@@ -743,7 +752,8 @@ function exitAgentSection() {
   const homeTab = document.querySelector('.nav-item[onclick*="combinedContainer"]');
   if (homeTab) {
     setActive(homeTab);
-    showSection('combinedContainer');
+showSection('combinedContainer');  
+ setFilter('all');
   }
 }
 
