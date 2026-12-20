@@ -9,7 +9,7 @@
     --light-theme-fix: rgb(172, 172, 172);
     --footer-color: #bebebe;
     --footer-button: #fff;
-    --glass-border: rgb(220 215 215 / 75%);
+    --glass-border: rgb(220 215 215 / 52%);
         --card-color-muted:#f9f2f2cf;
     --glass-blur: blur(12px);
  --note-bg: linear-gradient(135deg, #FFA703 0%, #D46A00 100%);
@@ -23,7 +23,7 @@
   /* Strong Pink Gradient: Your original pink fading into a rich raspberry rose */
   --list-bg: linear-gradient(135deg, #F89494 0%, #D65A5A 100%);
     --safe-bottom: env(safe-area-inset-bottom, 20px);
-    --glass-bg: rgb(225 225 225 / 75%);
+    --glass-bg: rgba(225, 225, 225, 0.567);
     --active-color: #FDCF6F;
     --glass: rgba(255, 255, 255, 0.383);
     --glass-heavy: rgba(255, 255, 255, 0.4);
@@ -47,7 +47,6 @@
     --light-theme-fix: rgb(172, 172, 172);
     --footer-color: #bebebe;
     --footer-button: #fff;
-    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
     --glass-border: rgba(255, 255, 255, 0.2);
     --glass-blur: blur(12px);
 --note-bg: linear-gradient(135deg, #c606da 0%, #282828 100%);
@@ -61,7 +60,7 @@
   /* Strong Pink Gradient: Your original pink fading into a rich raspberry rose */
   --list-bg: linear-gradient(135deg, #4d52e3 0%, #262626 100%);
     --safe-bottom: env(safe-area-inset-bottom, 20px);
-    --glass-bg: rgba(28, 28, 28, 0.75);
+    --glass-bg: rgba(28, 28, 28, 0.505);
     --active-color: #FDCF6F;
     --glass: rgba(255, 255, 255, 0.383);
     --glass-heavy: rgba(255, 255, 255, 0.4);
@@ -716,7 +715,7 @@ color: rgb(0, 105, 167);
     transform: translateX(-50%);
     bottom: 70px;
     width: 90%;
-    background: rgba(255, 255, 255, 0.271);
+
     backdrop-filter: blur(20px);
     border-radius: 30px;
         box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
@@ -730,7 +729,9 @@ color: rgb(0, 105, 167);
     color: grey;
 }
 
-
+.total-char {
+  margin-left: 10px;
+}
    
 
 .row {
@@ -740,6 +741,10 @@ color: rgb(0, 105, 167);
     flex-wrap: nowrap;
     margin-bottom: 3px;
     margin-top: 3px;
+        background: rgba(255, 255, 255, 0.271);
+        min-height: 30px;
+        border-radius: 30px;
+        align-items: center;
 }
 
 .row-button {
@@ -1012,7 +1017,7 @@ html::before {
   margin-left: 15px;
 
 
-    z-index: 999;
+    z-index: 9999;
     pointer-events: none;
 }
 
@@ -1023,29 +1028,19 @@ html::before {
 
 .nav-bar {
     position: relative;
-
     width: 200px;
     height: 45px;
-
     display: flex;
     justify-content: space-arounds;
-
     padding: 4px;
-
-    background: var(--card-color);
-
-    backdrop-filter: blur(20px);
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(20px);
-
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 30px;
-
-    box-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.10),
+    border: 1px solid var(--card-color);
+    border-radius: 35px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10),
         0 2px 8px rgba(0, 0, 0, 0.06);
-
     z-index: 100;
-
     pointer-events: auto;
 }
 
@@ -1192,8 +1187,8 @@ margin-right: 30px;
 
 
 .add-button {
-    width: 45px;
-    height: 45px;
+    width: 50px;
+    height: 50px;
 
     display: flex;
     align-items: center;
@@ -1206,10 +1201,11 @@ margin-right: 30px;
 
     background: linear-gradient(
         135deg,
-        #3b82f6,
+        #3b83f65e,
         #6366f1
     );
 
+    backdrop-filter: blur(15px);
     color: white;
 
     box-shadow:

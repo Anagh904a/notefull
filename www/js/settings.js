@@ -119,7 +119,7 @@ async function startAiScan() {
   // ── Keywords from localStorage only — no fallback ─────────────
   const keywords = JSON.parse(localStorage.getItem("sensitiveKeywords") || "[]");
   if (!keywords.length) {
-    showConfirmToast({title: 'Welcome', message: 'Welcome to Notefull v26.10 Please Rate us on Playstore.', btn1txt: 'Explore and start writting!', btn2txt: 'Continue'});
+    showConfirmToast({title: 'Welcome', message: 'Welcome to Notefull v26.11 Please Rate us on Playstore.', btn1txt: 'Explore and start writting!', btn2txt: 'Continue'});
     startUpdate();
     document.getElementById('updateModal').classList.add('hidden');
     document.getElementById('updateWarn').classList.add('hidden');

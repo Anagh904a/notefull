@@ -27,6 +27,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
 
     }
+    packaging {
+        resources {
+            excludes += "META-INF/*.version"
+        }
+    }
+
 }
 
 dependencies {
@@ -34,7 +40,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.4.0"))
 }

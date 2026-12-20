@@ -226,7 +226,12 @@ function openList(listId) {
   }
   
 }
-function suggestItems() {
+async function suggestItems() {
+  if (!window.aiReady) {
+  const ready = await initAi();
+  if (!ready && !window.aiReady) return;
+}
+
   const listTitle = document.getElementById('listTitle')?.value.trim() || 'Checklist';
   const listItems = document.getElementById('checklistContainer');
   const thinkingIndicator = document.getElementById('thinking-ai-lists');
@@ -254,14 +259,94 @@ Current Items: ${JSON.stringify(items)}
 Return ONLY a valid JSON array of strings. Do not include markdown blocks or extra commentary.
 Example:
 ["Item 1", "Item 2", "Item 3"]`;
+try {
+ const result = askAI(prompt, { thinking: false, stream: false, tools: false, maxTokens: 300 })
+   
+      if (result !== "" || result !== null) {
+     const clean = (await result).trim();
 
-  window.Capacitor.Plugins.AIPlugin.askAI({ prompt, shortAnswer: false })
-    .then(result => {
-      if (result?.success && result?.response) {
-        const rawText = result.response;
-        const jsonMatch = rawText.match(/\[[\s\S]*?\]/);
+       if (clean) {
+          try {
+            const suggestedArray = JSON.parse(clean[0]);
 
-        if (jsonMatch) {
+            if (Array.isArray(suggestedArray)) {
+              // Existing item names in lowercase to prevent duplicates
+              const existingNames = new Set(currentItems.map(i => i.name.toLowerCase().trim()));
+
+              // 3. Append to currentItems (DO NOT overwrite or call displayChecklist inside the loop)
+              suggestedArray.forEach(label => {
+                const cleanLabel = typeof label === 'string' ? label.trim() : '';
+                if (cleanLabel.length > 0 && !existingNames.has(cleanLabel.toLowerCase())) {
+                  currentItems.push({
+                    id: (window.crypto && crypto.randomUUID) 
+                      ? crypto.randomUUID() 
+                      : 'id-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9),
+                    name: cleanLabel,
+                    checked: false
+                  });
+                  existingNames.add(cleanLabel.toLowerCase());
+                }
+              });
+
+              // 4. Single re-render after all items are added
+              displayChecklist();
+            }
+          } catch (parseError) {
+            console.error('Failed to parse AI output as JSON:', parseError);
+          }
+        }
+      } 
+    } catch(err) {
+      console.error('AI Suggestion failed:', err);
+    } finally {
+      listItems.classList.remove('thinking');
+      if (thinkingIndicator) thinkingIndicator.classList.add('hidden');
+      if (addBtn1) addBtn1.classList.remove("hidden");
+    }
+}
+
+async function text2items() {
+  if (!window.aiReady) {
+  const ready = await initAi();
+  if (!ready && !window.aiReady) return;
+}
+const listItems = document.getElementById('checklistContainer');
+
+  const listTitle = document.getElementById('listTitle')?.value.trim() || 'Checklist';
+  const text = document.getElementById('textAi').value.trim();
+  const thinkingIndicator = document.getElementById('thinking-ai-lists');
+  const addBtn1 = document.getElementById('addItemBtn');
+if (!text) {
+  showToastWarn('Enter some text first.');
+  return;
+}
+
+  if (addBtn1) addBtn1.classList.add("hidden");
+  listItems.classList.add('thinking');
+  if (thinkingIndicator) thinkingIndicator.classList.remove('hidden');
+
+  // 1. CRITICAL: Sync current input values from DOM back into currentItems
+  currentItems.forEach(item => {
+    const input = document.getElementById(`text-${item.id}`);
+    if (input) item.name = input.value;
+  });
+
+  // 2. Get list of existing task names for the AI prompt
+
+  const prompt = `You are a checklist assistant. Based on the given text, generate 3-5 items from it.
+Title: "${listTitle}"
+Text: "${text}"
+
+Return ONLY a valid JSON array of strings. Do not include markdown blocks or extra commentary.
+Example:
+["Item 1", "Item 2", "Item 3"]`;
+try {
+ const result = askAI(prompt, { thinking: false, stream: false, tools: false, maxTokens: 300 })
+   
+      if (result !== "" || result !== null) {
+     const clean = (await result).trim();
+
+       if (clean) {
           try {
             const suggestedArray = JSON.parse(jsonMatch[0]);
 
@@ -291,18 +376,14 @@ Example:
             console.error('Failed to parse AI output as JSON:', parseError);
           }
         }
-      } else {
-        if (typeof closeAiThinkingModal === 'function') closeAiThinkingModal();
       }
-    })
-    .catch(err => {
+    } catch(err) {
       console.error('AI Suggestion failed:', err);
-    })
-    .finally(() => {
+    } finally {
       listItems.classList.remove('thinking');
       if (thinkingIndicator) thinkingIndicator.classList.add('hidden');
       if (addBtn1) addBtn1.classList.remove("hidden");
-    });
+    }
 }
 
 function getSimpleChecklist() {

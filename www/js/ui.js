@@ -30,10 +30,9 @@ const aiFiles = await manageModels();
 
     if (!download) return;
     await startDownload();
-  } 
+  } else {
 showSection('notefullAiPage');
-document.getElementById('addBtn').classList.add('hidden');
-
+}
 }
 
 function showAiThinkingModal(text) {
@@ -616,7 +615,7 @@ function loadSettingsUI() {
 }
 
 function showFormatMsg() {
-  showToastWarn('Formatting features are under development')
+  showToastWarn('ColourWheel feature is not available yet!')
 }
 
 function formatSelection(tag = 'b') {

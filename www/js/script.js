@@ -64,7 +64,7 @@ localStorage.setItem("syncState", "26.9.0");
 setTimeout(() => {
     const keywords = JSON.parse(localStorage.getItem("sensitiveKeywords") || "[]");
   if (keywords.length) {
-  showToast('Updated Notefull to v26.10 ');
+  showToast('Updated Notefull to v26.11 ');
   }
 }, 1000);
 } 

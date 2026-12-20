@@ -136,7 +136,7 @@ const AI2Path = 'models/notefull-ai-full.litertlm';
         directory: 'DATA'
       });
       const fileSizeGB = fileInfo.size / (1024 * 1024 * 1024);
-      if (fileSizeGB <= 2.41) {
+      if (fileSizeGB <= 2.3) {
         console.error('Qwen model size too small: ' + fileSizeGB.toFixed(2) + 'GB');
        state = false;
       } else {

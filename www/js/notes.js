@@ -144,6 +144,7 @@ async function deleteThisNote() {
     cancelNote();
     showToast('Note creation discarded')
   }
+  resetCharCount();
 }
 function cancelNote() {
   document.getElementById('addNoteSection').classList.add("hidden");
@@ -160,6 +161,7 @@ function cancelNote() {
 showSection('combinedContainer');   
 setFilter('all');
   };
+resetCharCount();
 }
 async function saveNote() {
   const title = document.getElementById('noteTitle').value.trim();
@@ -255,7 +257,7 @@ async function persistNotesToStorage() {
   } catch (dbError) {
     console.error("Storage write failed:", dbError);
   }
-
+resetCharCount();
   rebuildNotes();
 }
 
@@ -342,6 +344,7 @@ async function saveNotesStorage(noteId = null, note = null) {
     renderItems();
     return customNote;
   }
+  resetCharCount();
 }
 
 // TOOLS CALLING FUNCTION
@@ -363,7 +366,7 @@ async function correctNote() {
   const note = notes.find(n => n.id === currentNoteId);
 
   if (!note) {
-    showToastError('Invalid Note detected!');
+    showToastError('NDSP: Invalid Note detected! Aborted');
     return;
   }
 
@@ -371,26 +374,29 @@ async function correctNote() {
   const content = noteContent.innerHTML;
 
   const prompt = `
-You are Notefull AI. Fix grammar and spelling mistakes of the given note text.
+You are Notefull AI. Fix grammar and spelling mistakes of the provided note text.
 
 Strict Rules:
 1. The correction must not include new details. It should ONLY be the corrected grammar version as your response.
 2. Your response must contain only the corrected note text. Nothing else, as your response will replace the original note text. Do not change the meaning of the text.
 3. DO NOT ADD DETAILS OR REMOVE DETAILS.
 4. If the note is formatted containing B, U or I tags, DO NOT REMOVE THEM.
-
-Note Text:
-${content}
 `;
+if (content.trim() === "") {
+showToastWarn('Note Content cannot be empty');
+return;
+}
 
   noteContent.classList.add('thinking');
   document.getElementById('thinking-ai-notes').classList.remove('hidden');
 
   try {
-    const result = await askAI(prompt);
+    const result = await askAI(content, { stream: false, thinking: false, tools: false, maxTokens: 800, system: prompt});
 
     if (result) {
-      noteContent.innerHTML = result;
+      noteContent.innerHTML = result.trim();
+      countChar();
+      saveState();
 
       noteContent.classList.remove('thinking');
       document.getElementById('thinking-ai-notes').classList.add('hidden');
@@ -399,7 +405,6 @@ ${content}
     } else {
       noteContent.classList.remove('thinking');
       document.getElementById('thinking-ai-notes').classList.add('hidden');
-      closeAiThinkingModal();
     }
 
   } catch (error) {
@@ -439,61 +444,40 @@ async function summarizeNote() {
   const noteContent = document.getElementById('noteContent');
   const content = noteContent.innerText;
 
-  const prompt = `You are a concise, accurate assistant. Summarize the following note into clear, key bullet points. Do not invent new facts. Return only the summary text with no introductory or conversational remarks.
+  const prompt = `You are a concise, accurate assistant. 
+  Summarize the following note into clear, key bullet points. Do not invent new facts. Return only the summary text with no introductory or conversational remarks.`;
 
-Note Content:
-${content}`;
-
+  if (content.trim() === "") {
+    showToastWarn('Content cannot be empty');
+    return;
+  }
   showAiThinkingModal('Summarizing...');
-
-  let summary = '';
-
-  try {
-    await askAI(prompt, {
-      thinkingMode: false,
+try {
+   const result =  await askAI(content, {
+      thinking: false,
       tools: false,
-      stream: true,
-
-      onToken: (token, accumulated) => {
-        summary = accumulated;
-
-        // If your modal has a text element:
-        const result = document.getElementById('aiResultText');
-
-        if (result) {
-          result.innerText = accumulated;
-        }
-      },
-
-      onDone: (text) => {
-        summary = text;
-      },
-
-      onError: (error) => {
-        console.error('AI streaming error:', error);
-      }
+      stream: false,
+      system: prompt,
+      maxTokens: 400
     });
 
-    if (!summary.trim()) {
-      throw new Error('AI returned an empty summary');
-    }
-
-    closeAiThinkingModal();
+   closeAiThinkingModal();
 
     setTimeout(() => {
-      showResultsModal(summary);
+     document.getElementById('noteTitle').value = result.trim().replace(/^["']|["']$/g, '');
+
     }, 650);
 
   } catch (error) {
-    console.error('Summarization failed:', error);
+    console.error('Processing failed:', error);
 
     closeAiThinkingModal();
-    showToastError('Failed to summarize note');
+    showToastError('Failed to process request');
   }
 }
-function suggestTitle() {
+async function suggestTitle() {
      if (!window.aiReady) {
-    initAi();
+    await initAi();
    }
   if (!currentNoteId) {
     showToastError('Please save the note to use AI features');
@@ -507,6 +491,10 @@ function suggestTitle() {
 
   const noteContent = document.getElementById('noteContent');
   const content = noteContent.innerText;
+  if (content.trim() === "") {
+    showToastWarn('Note content cannot be empty');
+    return;
+  }
 const prompt = `
 You are Notefull AI.
 
@@ -516,32 +504,29 @@ Rules:
 - Return ONLY the title.
 - Do not use quotation marks.
 - Do not explain your answer.
-- Keep it under 6 words.
+- Keep it under 4 words.
 - Preserve the note's meaning.
-
-Note:
-
-${content}
 
 `;
 
-
-
-  showAiThinkingModal('Thinking...');
-askAI({ prompt, shortAnswer: true }).then(result => {
-
-   if (result?.success && result?.response) {
+showAiThinkingModal('Thinking...');
+try {
+const result = await askAI(content, {thinking: false, stream: false, tools: false, maxTokens: 200, system: prompt});
+if (result.trim() === "" || result === null) {
   closeAiThinkingModal();
-document.getElementById('noteTitle').value = result.response.trim();
-} else {
-  closeAiThinkingModal();
+  showToastWarn('We are unable to process the request. Something went wrong!');
   return;
-}
+} else {
+ showToast('Process Comnpleted Successfully!');
+ closeAiThinkingModal();
 
-  }).catch(err => {
-    closeAiThinkingModal();
-    showToastError('Failed to Summarize Note');
-  });
+}
+document.getElementById('noteTitle').value = result.trim().replace(/^["']|["']$/g, '');
+
+} catch(err) {
+console.log(err);
+return;
+}
 }
 function countChar() {
   const charCount = document.getElementById('totalChar');
@@ -555,6 +540,11 @@ function countChar() {
 } else {
       charCount.textContent = `Total Characters: 0`;
 }
+}
+
+function resetCharCount() {
+   const charCount = document.getElementById('totalChar');
+  charCount.textContent = `Total Characters: 0`;
 }
 
 
@@ -579,6 +569,8 @@ function openNote(noteId) {
   } else {
     showNoteContent(note);
   }
+  resetCharCount();
+  countChar();
 }
 function toggleBulletList() {
   document.execCommand('insertUnorderedList', false, null);

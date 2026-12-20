@@ -36,3 +36,10 @@
 
 # Kotlin metadata used by reflection-based libraries
 -keep class kotlin.Metadata { *; }
+# WorkManager 2.9.1 + Room 2.5.0 (needed under AGP 9 R8 full mode)
+-keep class * extends androidx.room.RoomDatabase { void <init>(); }
+-keep class * extends androidx.work.InputMerger { void <init>(); }
+
+# LiteRT-LM JNI methods (prevents "mid == null" crashes in release)
+-keep class com.google.ai.edge.litertlm.** { *; }
+

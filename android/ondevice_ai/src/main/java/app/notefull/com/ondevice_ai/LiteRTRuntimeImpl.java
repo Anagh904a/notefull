@@ -65,18 +65,35 @@ public class LiteRTRuntimeImpl implements ILiteRTRuntime {
         this.context = context;
     }
 
-    private ConversationConfig makeConfig(boolean thinking, int maxOut, int budget, java.util.List<Message> initialMessages) {
+    // 4-arg overload (keeps any existing 4-arg call compiling cleanly)
+    private ConversationConfig makeConfig(
+            boolean thinking,
+            int maxOut,
+            int budget,
+            java.util.List<Message> initialMessages) {
+        return makeConfig(thinking, maxOut, budget, initialMessages, activeSystemInstruction);
+    }
+
+    // 5-arg core builder (lets one-shot Tools pass their own system prompt without touching Chat's)
+    private ConversationConfig makeConfig(
+            boolean thinking,
+            int maxOut,
+            int budget,
+            java.util.List<Message> initialMessages,
+            String systemOverride) {
         ThinkingConfig tc = (thinking && budget > 0) ? new ThinkingConfig(true, budget) : null;
-        java.util.List<Message> msgs = initialMessages != null ? initialMessages : java.util.Collections.emptyList();
-        Contents sysContents = (activeSystemInstruction != null && !activeSystemInstruction.trim().isEmpty())
-                ? Contents.Companion.of(activeSystemInstruction)
+        java.util.List<Message> msgs = initialMessages != null
+                ? initialMessages
+                : java.util.Collections.emptyList();
+        Contents sysContents = (systemOverride != null && !systemOverride.trim().isEmpty())
+                ? Contents.Companion.of(systemOverride)
                 : null;
         return new ConversationConfig(
-                sysContents,                                   // systemInstruction
+                sysContents,                            // systemInstruction
                 msgs,                                   // initialMessages
                 java.util.Collections.emptyList(),      // tools
                 null,                                   // samplerConfig
-                true,                                   // automaticToolCalling
+                false,                                  // automaticToolCalling (JS executes tools)
                 null,                                   // channels (null = model default)
                 thinkingContext(thinking),              // extraContext
                 null,                                   // loraConfig (must stay null!)
@@ -85,8 +102,30 @@ public class LiteRTRuntimeImpl implements ILiteRTRuntime {
                 tc);
     }
 
+    // Call ONLY on aiExecutor
+    private void releasePersistentConversationLocked() {
+        if (persistentConversation != null) {
+            Conversation old = persistentConversation;
+            persistentConversation = null;
+            try {
+                old.close();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void dropTrailingUserMessage(Message target) {
+        int lastIdx = sessionHistory.size() - 1;
+        if (lastIdx >= 0 && sessionHistory.get(lastIdx) == target) {
+            sessionHistory.remove(lastIdx);
+        }
+    }
+
+
     @Override
-    public boolean isInitialized() { return aiInitialized; }
+    public boolean isInitialized() {
+        return aiInitialized;
+    }
 
     private String thoughtOf(Message m) {
         try {
@@ -106,13 +145,15 @@ public class LiteRTRuntimeImpl implements ILiteRTRuntime {
     }
 
     @Override
-    public boolean isGenerating() { return isGenerating.get(); }
+    public boolean isGenerating() {
+        return isGenerating.get();
+    }
 
-@Override
+    @Override
     public void initAI(String modelPath, String requestedBackend, int ctx, Callback<Boolean> callback) {
-    this.maxCtx = ctx > 0 ? ctx : 2048;
-    this.maxTokenThreshold = Math.max(1024, this.maxCtx - 550);
-    this.targetTrimTokens = (int) (this.maxCtx * 0.55);
+        this.maxCtx = ctx > 0 ? ctx : 2048;
+        this.maxTokenThreshold = Math.max(1024, this.maxCtx - 550);
+        this.targetTrimTokens = (int) (this.maxCtx * 0.55);
 
 
         if (modelPath == null || modelPath.trim().isEmpty()) {
@@ -121,7 +162,7 @@ public class LiteRTRuntimeImpl implements ILiteRTRuntime {
         }
 
         if (aiInitialized) {
-callback.onSuccess(true);
+            callback.onSuccess(true);
             return;
         }
 
@@ -154,7 +195,7 @@ callback.onSuccess(true);
                 aiEngine = engine;
                 aiInitialized = true;
 
-              callback.onSuccess(true);
+                callback.onSuccess(true);
 
             } catch (Throwable e) {
                 aiInitialized = false;
@@ -162,7 +203,8 @@ callback.onSuccess(true);
                 if (aiEngine != null) {
                     try {
                         aiEngine.close();
-                    } catch (Throwable ignored) {}
+                    } catch (Throwable ignored) {
+                    }
                     aiEngine = null;
                 }
                 callback.onError("AI initialization failed: " + e.getMessage());
@@ -180,7 +222,10 @@ callback.onSuccess(true);
             final Conversation c = activeConversation;
             if (c != null) {
                 cleanupExecutor.execute(() -> {
-                    try { c.cancelProcess(); } catch (Throwable ignored) {}
+                    try {
+                        c.cancelProcess();
+                    } catch (Throwable ignored) {
+                    }
                 });
             }
         }
@@ -191,28 +236,54 @@ callback.onSuccess(true);
     // ─────────────────────────────────────────────────────────────
     // INFERENCE PIPELINE
     // ─────────────────────────────────────────────────────────────
+
+
     @Override
     public void askAI(String prompt, String systemInstructions, boolean stream, boolean thinking, int maxTokens, int thinkBudget, StreamCallback callback) {
-        if (prompt == null || prompt.trim().isEmpty()) { callback.onError("Prompt is empty"); return; }
-        if (!aiInitialized || aiEngine == null) { callback.onError("AI is not initialized"); return; }
-        if (!isGenerating.compareAndSet(false, true)) { callback.onError("AI is already processing a request"); return; }
+        if (prompt == null || prompt.trim().isEmpty()) {
+            callback.onError("Prompt is empty");
+            return;
+        }
+        if (!aiInitialized || aiEngine == null) {
+            callback.onError("AI is not initialized");
+            return;
+        }
+        if (!isGenerating.compareAndSet(false, true)) {
+            callback.onError("AI is already processing a request");
+            return;
+        }
 
         aiExecutor.execute(() -> {
             final Message userMessage = Message.Companion.user(prompt);
 
-            // ───────── 1. NON-STREAMING (Isolated so it NEVER closes persistentConversation) ─────────
+            // ───────── 1. NON-STREAMING (Isolated one-shot Tool call) ─────────
             if (!stream) {
                 Conversation tempConv = null;
                 try {
+                    // Release Chat session first so LiteRT-LM doesn't reject a 2nd session.
+                    // sessionHistory & activeSystemInstruction stay intact for lazy Chat rebuild.
+                    releasePersistentConversationLocked();
+
                     tempConv = aiEngine.createConversation(
-                            makeConfig(thinking, maxTokens, thinkBudget, java.util.Collections.emptyList())
+                            makeConfig(
+                                    thinking,
+                                    maxTokens,
+                                    thinkBudget,
+                                    java.util.Collections.emptyList(),
+                                    systemInstructions
+                            )
                     );
                     Message response = tempConv.sendMessage(userMessage);
                     callback.onComplete(cleanText(textOf(response)), thoughtOf(response).trim());
                 } catch (Throwable e) {
                     callback.onError("AI inference error: " + e.getMessage());
                 } finally {
-                    closeQuietly(tempConv);
+                    if (tempConv != null) {
+                        try {
+                            tempConv.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
                     isGenerating.set(false);
                 }
                 return;
@@ -228,18 +299,16 @@ callback.onSuccess(true);
                 if (persistentConversation == null) {
                     android.util.Log.d("AI_KV_CACHE", "Creating NEW persistentConversation");
                     persistentConversation = aiEngine.createConversation(
-                            makeConfig(thinking, maxTokens, thinkBudget, new java.util.ArrayList<>(sessionHistory))
+                            makeConfig(
+                                    thinking,
+                                    maxTokens,
+                                    thinkBudget,
+                                    new java.util.ArrayList<>(sessionHistory),
+                                    activeSystemInstruction
+                            )
                     );
-                    if (activeSystemInstruction != null) {
-                        estimatedNativeTokens += estimateTokens(activeSystemInstruction) + 16;
-                    }
-                }
-
-                if (persistentConversation == null) {
-                    android.util.Log.d("AI_KV_CACHE", "Creating NEW persistentConversation");
-                    persistentConversation = aiEngine.createConversation(
-                            makeConfig(thinking, maxTokens, thinkBudget, new java.util.ArrayList<>(sessionHistory))
-                    );
+                    estimatedNativeTokens = getTotalHistoryTokens()
+                            + (activeSystemInstruction != null ? estimateTokens(activeSystemInstruction) + 16 : 0);
                 } else {
                     android.util.Log.d("AI_KV_CACHE", "Reusing EXISTING persistentConversation (KV Cache active)");
                 }
@@ -266,26 +335,29 @@ callback.onSuccess(true);
                 if (!completed.compareAndSet(false, true)) return;
                 android.util.Log.d("AI_STREAM", "FINISH after " + count[0] + " callbacks (watchdog=" + timedOutByWatchdog.get() + ")");
 
-                // ONLY cancelProcess if the 2.5s watchdog timed out!
-                // Never call cancelProcess when onDone() fires normally, or LiteRT-LM rolls back the turn's KV cache!
-                if (timedOutByWatchdog.get() && nativeDone.getCount() > 0) {
-                    cleanupExecutor.execute(() -> {
-                        try {
-                            conversation.cancelProcess();
-                        } catch (Throwable ignored) {}
-                    });
-                }
-
                 String out = cleanText(raw.toString());
                 String thoughtOut = thinkRaw.toString().trim();
 
                 if (!out.isEmpty()) {
                     sessionHistory.add(Message.Companion.model(out));
+                    estimatedNativeTokens += estimateTokens(prompt) + estimateTokens(thoughtOut) + estimateTokens(out) + 24;
+                } else {
+                    dropTrailingUserMessage(userMessage);
                 }
-                estimatedNativeTokens += estimateTokens(prompt) + estimateTokens(thoughtOut) + estimateTokens(out) + 24;
+
+                if (timedOutByWatchdog.get() && nativeDone.getCount() > 0) {
+                    aiExecutor.execute(() -> {
+                        teardown(conversation, nativeDone);
+                        if (persistentConversation == conversation) persistentConversation = null;
+                        if (activeConversation == conversation) activeConversation = null;
+                        activeFinish = null;
+                        isGenerating.set(false);
+                    });
+                    callback.onComplete(out, thoughtOut);
+                    return;
+                }
 
                 callback.onComplete(out, thoughtOut);
-
                 activeConversation = null;
                 activeFinish = null;
                 isGenerating.set(false);
@@ -312,7 +384,10 @@ callback.onSuccess(true);
                         String clean = EOS_PATTERN.matcher(chunk).replaceAll("");
                         boolean any = false;
 
-                        if (!thought.isEmpty()) { thinkRaw.append(thought); any = true; }
+                        if (!thought.isEmpty()) {
+                            thinkRaw.append(thought);
+                            any = true;
+                        }
                         if (!clean.isEmpty()) {
                             raw.append(clean);
                             any = true;
@@ -323,7 +398,6 @@ callback.onSuccess(true);
                         if (any) {
                             callback.onToken(clean, raw.toString(), thinkRaw.toString());
                         }
-                        // Do NOT call finish.run() here! Let onDone() fire naturally so C++ commits the KV cache.
                     }
 
                     @Override
@@ -339,14 +413,15 @@ callback.onSuccess(true);
                         mainHandler.removeCallbacks(watchdog[0]);
                         if (!completed.compareAndSet(false, true)) return;
 
+                        dropTrailingUserMessage(userMessage);
                         String msg = error.getMessage() != null ? error.getMessage() : "Unknown streaming error";
                         android.util.Log.e("AI_STREAM", "Streaming error: " + msg);
-
                         callback.onError("AI streaming failed: " + msg);
 
-                        cleanupExecutor.execute(() -> {
+                        aiExecutor.execute(() -> {
                             teardown(conversation, nativeDone);
-                            if (persistentConversation == conversation) persistentConversation = null;
+                            if (persistentConversation == conversation)
+                                persistentConversation = null;
                             if (activeConversation == conversation) activeConversation = null;
                             activeFinish = null;
                             isGenerating.set(false);
@@ -356,9 +431,10 @@ callback.onSuccess(true);
 
             } catch (Throwable e) {
                 completed.set(true);
+                dropTrailingUserMessage(userMessage);
                 activeFinish = null;
                 callback.onError("AI execution failed: " + e.getMessage());
-                cleanupExecutor.execute(() -> {
+                aiExecutor.execute(() -> {
                     teardown(conversation, null);
                     if (persistentConversation == conversation) persistentConversation = null;
                     activeConversation = null;
@@ -367,6 +443,7 @@ callback.onSuccess(true);
             }
         });
     }
+
     // ─────────────────────────────────────────────────────────────
     // HELPERS
     // ─────────────────────────────────────────────────────────────
@@ -384,18 +461,33 @@ callback.onSuccess(true);
     // Cancel first, wait for the native completion callback, then close.
     private void teardown(Conversation conv, CountDownLatch nativeDone) {
         if (conv == null) return;
-        try { conv.cancelProcess(); } catch (Throwable ignored) {}
-        if (nativeDone != null) {
-            try { nativeDone.await(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        try {
+            conv.cancelProcess();
+        } catch (Throwable ignored) {
         }
-        try { conv.close(); } catch (Throwable ignored) {}
+        if (nativeDone != null) {
+            try {
+                nativeDone.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+        }
+        try {
+            conv.close();
+        } catch (Throwable ignored) {
+        }
     }
 
     // Only for conversations whose generation has already finished (benchmark)
     private void closeQuietly(Conversation conversation) {
         if (conversation != null) {
-            try { conversation.cancelProcess(); } catch (Throwable ignored) {}
-            try { conversation.close(); } catch (Throwable ignored) {}
+            try {
+                conversation.cancelProcess();
+            } catch (Throwable ignored) {
+            }
+            try {
+                conversation.close();
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -405,22 +497,21 @@ callback.onSuccess(true);
     @Override
     public void releaseAI() {
         Runnable f = activeFinish;
-        if (f != null) f.run();   // end any running generation first
+        if (f != null) f.run();
 
-        // Queued behind any pending teardown on the same single thread
-        cleanupExecutor.execute(() -> {
+        aiExecutor.execute(() -> {
+            releasePersistentConversationLocked();
             aiInitialized = false;
             Engine e = aiEngine;
             aiEngine = null;
             if (e != null) {
-                try { e.close(); } catch (Throwable ignored) {}
+                try {
+                    e.close();
+                } catch (Throwable ignored) {
+                }
             }
-
         });
     }
-
-
-
 
 
     // ─────────────────────────────────────────────────────────────
@@ -447,33 +538,21 @@ callback.onSuccess(true);
 
     private void checkAndSlideWindow(boolean thinking, int maxTokens, int thinkBudget) {
         android.util.Log.d("AI_KV_CACHE", "Estimated native tokens: " + estimatedNativeTokens);
+        if (estimatedNativeTokens <= maxTokenThreshold) return;
 
-        if (estimatedNativeTokens > maxTokenThreshold) {
-            android.util.Log.w("AI_KV_CACHE", "Token limit exceeded (" + estimatedNativeTokens + " > " + maxTokenThreshold + "). Resetting KV cache...");
+        android.util.Log.w("AI_KV_CACHE", "Token limit exceeded (" + estimatedNativeTokens + " > " + maxTokenThreshold + "). Resetting KV cache...");
 
-            while (sessionHistory.size() > 2 && getTotalHistoryTokens() > targetTrimTokens) {
-                sessionHistory.remove(0); // drop oldest user turn
-                if (sessionHistory.size() > 2) {
-                    sessionHistory.remove(0); // drop its paired model reply
-                }
-            }
-
-            if (persistentConversation != null) {
-                try { persistentConversation.close(); } catch (Throwable ignored) {}
-                persistentConversation = null;
-            }
-
-            try {
-                persistentConversation = aiEngine.createConversation(
-                        makeConfig(thinking, maxTokens, thinkBudget, new java.util.ArrayList<>(sessionHistory))
-                );
-                estimatedNativeTokens = getTotalHistoryTokens();
-                android.util.Log.d("AI_KV_CACHE", "KV cache refreshed cleanly at " + estimatedNativeTokens + " tokens.");
-            } catch (Throwable t) {
-                android.util.Log.e("AI_KV_CACHE", "Failed to recreate conversation: " + t.getMessage());
+        while (sessionHistory.size() > 2 && getTotalHistoryTokens() > targetTrimTokens) {
+            sessionHistory.remove(0);
+            if (sessionHistory.size() > 2) {
+                sessionHistory.remove(0);
             }
         }
+
+        releasePersistentConversationLocked();
+        estimatedNativeTokens = 0;
     }
+
     @Override
     public void testAiBackends(String modelPath, BenchmarkCallback callback) {
 
@@ -499,7 +578,7 @@ callback.onSuccess(true);
             for (int i = 0; i < backends.length; i++) {
                 final String backendName = backends[i];
                 final int stepStart = i * 50;
-                emitBenchmarkProgress(callback,stepStart + 10);
+                emitBenchmarkProgress(callback, stepStart + 10);
 
                 ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
                 am.getMemoryInfo(memInfo);
@@ -513,8 +592,9 @@ callback.onSuccess(true);
                         r.put("timeMs", -1);
                         r.put("error", "Insufficient free RAM for GPU allocation");
                         results.put(r);
-                    } catch (Exception ignored) {}
-                    emitBenchmarkProgress(callback,stepStart + 50);
+                    } catch (Exception ignored) {
+                    }
+                    emitBenchmarkProgress(callback, stepStart + 50);
                     continue;
                 }
 
@@ -535,13 +615,14 @@ callback.onSuccess(true);
                     testEngine.initialize();
                     testConversation = testEngine.createConversation(new ConversationConfig());
 
-                    emitBenchmarkProgress(callback,stepStart + 35);
+                    emitBenchmarkProgress(callback, stepStart + 35);
 
                     ticker = new Runnable() {
-                        @Override public void run() {
+                        @Override
+                        public void run() {
                             if (tick[0] < 14) {
                                 tick[0]++;
-                                emitBenchmarkProgress(callback,stepStart + 35 + tick[0]);
+                                emitBenchmarkProgress(callback, stepStart + 35 + tick[0]);
                                 mainHandler.postDelayed(this, 2000);
                             }
                         }
@@ -553,11 +634,22 @@ callback.onSuccess(true);
                     testConversation.sendMessageAsync(
                             Message.Companion.of("Say hi /no_think"),
                             new MessageCallback() {
-                                @Override public void onMessage(@NonNull Message m) {
-                                    if (firstTokenMs[0] < 0) firstTokenMs[0] = System.currentTimeMillis() - start;
+                                @Override
+                                public void onMessage(@NonNull Message m) {
+                                    if (firstTokenMs[0] < 0)
+                                        firstTokenMs[0] = System.currentTimeMillis() - start;
                                 }
-                                @Override public void onDone() { latch.countDown(); }
-                                @Override public void onError(@NonNull Throwable t) { failure[0] = t; latch.countDown(); }
+
+                                @Override
+                                public void onDone() {
+                                    latch.countDown();
+                                }
+
+                                @Override
+                                public void onError(@NonNull Throwable t) {
+                                    failure[0] = t;
+                                    latch.countDown();
+                                }
                             },
                             java.util.Collections.emptyMap()
                     );
@@ -567,7 +659,6 @@ callback.onSuccess(true);
 
                     if (!finished) throw new RuntimeException("Timed out after 60s");
                     if (failure[0] != null) throw failure[0];
-
 
 
                     if (elapsed < bestTimeMs) {
@@ -583,24 +674,32 @@ callback.onSuccess(true);
                         r.put("timeMs", -1);
                         r.put("error", e.getMessage() != null ? e.getMessage() : "Execution failed");
                         results.put(r);
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) {
+                    }
                 } finally {
                     if (ticker != null) mainHandler.removeCallbacks(ticker);
                     closeQuietly(testConversation);
                     if (testEngine != null) {
-                        try { testEngine.close(); } catch (Throwable ignored) {}
+                        try {
+                            testEngine.close();
+                        } catch (Throwable ignored) {
+                        }
                     }
                     System.gc();
-                    try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                    try {
+                        Thread.sleep(300);
+                    } catch (InterruptedException ignored) {
+                    }
                 }
 
-                emitBenchmarkProgress(callback,stepStart + 50);
+                emitBenchmarkProgress(callback, stepStart + 50);
             }
 
-            emitBenchmarkProgress(callback,100);
+            emitBenchmarkProgress(callback, 100);
 
             try {
-                callback.onComplete(bestBackend, bestBackend != null ? bestTimeMs : -1, results.toString());;
+                callback.onComplete(bestBackend, bestBackend != null ? bestTimeMs : -1, results.toString());
+                ;
 
             } catch (Exception e) {
                 callback.onError("Benchmark error: " + e.getMessage());
@@ -611,13 +710,9 @@ callback.onSuccess(true);
     @Override
     public void resetConversation() {
         aiExecutor.execute(() -> {
-            if (persistentConversation != null) {
-                try {
-                    persistentConversation.close();
-                } catch (Throwable ignored) {}
-                persistentConversation = null;
-            }
+            releasePersistentConversationLocked();
             estimatedNativeTokens = 0;
+            activeSystemInstruction = null;
             sessionHistory.clear();
             android.util.Log.d("AI_KV_CACHE", "Conversation and KV cache reset for new chat.");
         });
