@@ -1,16 +1,18 @@
 # Notefull – More Than Notes
 
 [![Platform: Android](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://play.google.com/store/apps/details?id=app.notefull.com)
-[![Release: v10 (v26.10)](https://img.shields.io/badge/Release-v10%20(v26.10)-6366f1)](#-whats-new-in-v10-v2610)
+[![Release: v26.11](https://img.shields.io/badge/Release-v26.11-6366f1)](#-whats-new-in-v2611)
 [![License: Open Source](https://img.shields.io/badge/License-Open%20Source-blue.svg)](LICENSE)
-[![Privacy: No Ads / No Tracking](https://img.shields.io/badge/Privacy-No%20Ads%20%26%20No%20Tracking-success)](#-privacy--security)
-[![On-Device AI](https://img.shields.io/badge/On--Device%20AI-Gemma%204%20E2B-22c55e)](#-notefull-ai)
+[![Privacy: No Ads / No Tracking](https://img.shields.io/badge/Privacy-No%20Ads%20%26%20No%20Tracking-success)](#-privacy-principles)
+[![On-Device AI](https://img.shields.io/badge/On--Device%20AI-Gemma%204%20E2B-22c55e)](#-notefull-ai-optional--100-on-device)
 
 **Private. Intelligent. Built for Focus.**
 
 Notefull is a modern, lightweight, privacy-first notes and checklists app for Android. Capture ideas, organize tasks, set local reminders, and chat with an optional on-device AI assistant—all inside a clean, distraction-free interface with light and dark themes.
 
 **No ads. No subscriptions. No account required. No mandatory cloud.**
+
+> **📢 Important Notice:** `v26.11` is the **final update under the *Notefull* brand name**—not the end of the app. Starting with **v27.1** on **January 1, 2027** (Notefull's 1st anniversary), the app is getting a full rebrand along with major new features. [Read what this means for you →](#-important-announcement-the-final-update-under-the-notefull-name)
 
 ---
 
@@ -24,14 +26,28 @@ Notefull is a modern, lightweight, privacy-first notes and checklists app for An
 
 ---
 
-## ✨ What's New in v10 (v26.10)
+## 📢 Important Announcement: The Final Update Under the Notefull Name
 
-- **🛠️ Agentic AI Tools:** Notefull AI can now **create, search, and edit your notes and checklists** directly from chat—no copy-pasting required.
-- **🧠 Thinking Mode & Expanded Context:** Powered by **Google's Gemma 4 E2B** on **LiteRT-LM**, with hybrid reasoning (Thinking Mode), smarter conversation handling, and an expanded **4,096-token context window** on 6 GB+ RAM devices.
-- **🚫 True "Disable AI" Mode:** Prefer a pure notes app? Disabling AI now completely hides every AI button, menu, and tab across the interface, with a dedicated **"Pure Notes and Lists"** setup option. Re-enable AI anytime in Settings.
-- **✨ Animated Selection & Trash Modes:** Redesigned floating toolbars, smooth sliding checkboxes, staggered card jiggle feedback, and fluid swipe-out transitions when deleting or restoring items.
-- **🛡️ Refreshed NDSP Experience:** Updated NDSP (Notefull Data Safety Protocol) scan icon and local security analysis polish.
-- **🔧 Stability & Performance:** Fixed Thinking Mode cutoffs, resolved trash toolbar overlap bugs, and hardened native tool-call parsing.
+**`v26.11` is the last release published under the *Notefull* branding—but development is not stopping.**
+
+To celebrate Notefull's **1st anniversary**, the app will officially be **rebranded under the `v27.1` update**, scheduled to release on **January 1, 2027**. The new name is staying under wraps for now—we will be revealing it and teasing what's coming very soon.
+
+### What This Means for You
+- **Nothing is being discontinued:** This is simply the final version carrying the *Notefull* name, not the final update to the app.
+- **Same core app, new identity:** Nothing is changing except a new name for Notefull—along with some **exceptional new features** that will be teased soon.
+- **Your core experience stays intact:** It remains the same private, offline-first, ad-free, open-source experience built with zero tracking and no mandatory accounts.
+- **Seamless transition:** Keep `v26.11` installed as usual and stay tuned for the **v27.1** reveal ahead of **January 1, 2027**.
+
+---
+
+## ✨ What's New in v26.11
+
+- **📦 Major Internal Libraries Update:** Upgraded core underlying dependencies—including **LiteRT-LM `0.20.1`** and AndroidX libraries—for stronger compatibility and long-term reliability.
+- **⚡ AI Performance Enhanced:** Faster on-device AI initialization and improved GPU performance and memory efficiency.
+- **🪟 New Glass Effect for Main Action Bars:** Updated frosted-glass styling across the main action bars for a cleaner, more modern visual finish.
+- **🛠️ Refined Note Toolbar:** Polished layout, spacing, and responsiveness inside the note toolbar for smoother everyday editing.
+- **🤖 Fixed AI Tools Not Working:** Resolved issues preventing built-in editor AI tools (Note Summarizer, Title Suggestions, Grammar Assistant, and Checklist Item Suggestions) from running properly.
+- **🐛 Bug Fixes:** General stability fixes and under-the-hood refinements ahead of `v27.1`.
 
 ---
 
@@ -52,7 +68,7 @@ An intelligent assistant powered by **Gemma 4 E2B** running locally via **LiteRT
 - **100% Private & Free:** Everything runs locally on your phone—no external AI servers, no API keys, no subscriptions, and no usage caps.
 - **Zero-clutter opt-out:** Choose **Pure Notes and Lists** or toggle **Disable Notefull AI** in Settings to remove all AI elements from the UI.
 
-> **On-Demand Download:** The base app stays small. The ~2.4 GB Gemma 4 E2B model downloads only if and when you choose to install it. Wi-Fi is recommended.
+> **On-Demand Download:** The base app stays small. The ~2.58 GB Gemma 4 E2B model downloads only if and when you choose to install it. Wi-Fi is recommended.
 
 ### 🔒 Privacy & Security (NDSP)
 - **NDSP (Notefull Data Safety Protocol):** Built-in local analysis to help spot potential security issues in your notes and lists.
@@ -83,7 +99,7 @@ Create, edit, lock, and search your notes and checklists with zero internet conn
 | :--- | :--- |
 | **Notefull (Notes, Lists, Reminders)** | Android 7.0 (Nougat) or newer |
 | **Notefull AI (Gemma 4 E2B)** | Android 10+, 64-bit ARM device, 4+ CPU cores, 6 GB+ RAM (8 GB+ recommended for Thinking Mode) |
-| **Storage for AI** | ~2.4 GB free for the model (optional; 0 MB if AI is disabled) |
+| **Storage for AI** | ~2.58 GB free for the model (optional; 0 MB if AI is disabled) |
 
 Devices that do not meet the AI requirements still get the full, fast notes and checklists experience.
 
